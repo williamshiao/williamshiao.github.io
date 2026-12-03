@@ -25,6 +25,8 @@
      still clears 4.5:1 on the canvas. */
   --color-accent: #c026d3;
   --color-accent-text: #a21caf;
+  --color-accent-hover: #a21caf;
+  --color-accent-active: #86198f;
   --color-on-accent: #ffffff;
 
   /* The only type sizes: 14, 16, 18, 20, 24, 32 and 48 px, plus the hero name. */
@@ -72,6 +74,8 @@
 
   --color-accent: #f0abfc;
   --color-accent-text: #f0abfc;
+  --color-accent-hover: #f5d0fe;
+  --color-accent-active: #e879f9;
   --color-on-accent: #16131f;
 
   color-scheme: dark;

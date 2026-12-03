@@ -1,0 +1,49 @@
+---
+import { ICON_BUTTON_CLASSES } from "../../lib/ui";
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<button type="button" data-theme-toggle aria-pressed="false" class:list={["group", ICON_BUTTON_CLASSES]}>
+  <span class="sr-only">{label}</span>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    class="h-5 w-5 group-aria-pressed:hidden"
+  >
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+  </svg>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    class="hidden h-5 w-5 group-aria-pressed:block"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+  </svg>
+</button>
+
+<script>
+  import { currentTheme, setTheme, followSystemTheme, THEME_EVENT } from "../../lib/theme";
+
+  const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  if (button) {
+    const sync = () => button.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+    sync();
+    button.addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
+    window.addEventListener(THEME_EVENT, sync);
+    followSystemTheme();
+  }
+</script>

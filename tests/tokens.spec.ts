@@ -60,3 +60,13 @@ test.describe("type scale and families (P3.2)", () => {
     });
   }
 });
+
+test("pages and sections compose components, not raw controls (P3.4)", () => {
+  const offenders = [...sourceFiles(join("src", "views")), ...sourceFiles(join("src", "components", "home"))].flatMap(
+    (file) =>
+      readFileSync(file, "utf8")
+        .split("\n")
+        .flatMap((line, i) => (/<(a|button)\b/.test(line) ? [`${file}:${i + 1}: ${line.trim()}`] : [])),
+  );
+  expect(offenders).toEqual([]);
+});

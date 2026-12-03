@@ -1,5 +1,6 @@
 ---
 import ArtCard from "./ArtCard.astro";
+import Button from "./ui/Button.astro";
 import { ARTSTATION_URL, artworks } from "../data/artworks";
 import { t, type Lang } from "../i18n/strings";
 
@@ -13,12 +14,9 @@ const s = t(lang);
 
 <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
   <p class="max-w-prose text-base text-ink-soft">{s.artIntro}</p>
-  <a
-    href={ARTSTATION_URL}
-    class="inline-flex min-h-11 shrink-0 items-center gap-4 rounded-2xl border border-line bg-surface px-6 py-2 text-base font-medium text-ink transition-colors hover:border-accent"
-  >
+  <Button variant="secondary" href={ARTSTATION_URL} class="shrink-0">
     {s.artArtstationLabel}
-  </a>
+  </Button>
 </div>
 
 <ul class="mt-10 grid-layout">

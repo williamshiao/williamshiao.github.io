@@ -1,0 +1,25 @@
+---
+import { ICON_BUTTON_CLASSES } from "../../lib/ui";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath } from "../../i18n/paths";
+
+interface Props {
+  /** The page's language; the link goes to the same page in the other one. */
+  lang: Lang;
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const s = t(lang);
+const otherLang: Lang = lang === "en" ? "fr" : "en";
+---
+
+<a
+  href={localizePath(otherLang, path)}
+  hreflang={otherLang}
+  lang={otherLang}
+  class:list={[ICON_BUTTON_CLASSES, "px-2"]}
+>
+  <span aria-hidden="true">{s.languageShort}</span>
+  <span class="sr-only">{s.languageName}</span>
+</a>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Matter from "matter-js";
 import { generateShapes, type PageId, type ShapeSpec } from "./shapes";
 import { currentTheme, setTheme, THEME_EVENT } from "../../lib/theme";
+import { buttonClasses } from "../../lib/ui";
 
 const { Engine, Bodies, Body, Composite, Query } = Matter;
 
@@ -625,7 +626,7 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
           type="button"
           aria-pressed={paused}
           onClick={togglePaused}
-          className="absolute right-4 bottom-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink shadow-sm sm:min-h-9"
+          className={`absolute right-4 bottom-4 z-30 shadow-sm ${buttonClasses("secondary", "sm")}`}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
             {paused ? <path d="M8 5v14l11-7z" /> : <path d="M7 5h4v14H7zM13 5h4v14h-4z" />}

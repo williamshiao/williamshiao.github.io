@@ -1,4 +1,5 @@
 ---
+import TimelineItem from "./ui/TimelineItem.astro";
 import { journey } from "../data/journey";
 import type { Lang } from "../i18n/strings";
 
@@ -11,38 +12,6 @@ const { lang } = Astro.props;
 
 <ol class="relative mt-10 space-y-10 border-l border-line pl-8">
   {journey.map((entry) => (
-    <li class="relative">
-      <span
-        aria-hidden="true"
-        class:list={[
-          "absolute top-1.5 -left-[2.4rem] h-3 w-3 rounded-full border-2 border-ink-soft",
-          entry.kind === "work" ? "bg-pastel-blue" : "bg-surface",
-        ]}
-      />
-      <p class="text-sm font-medium text-ink-soft">{entry.period[lang]}</p>
-      <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <h2 class="font-display text-xl font-semibold text-ink">{entry.title[lang]}</h2>
-        {entry.note && (
-          <span class="rounded-full border border-line px-2 py-1 text-sm font-medium text-ink-soft">
-            {entry.note[lang]}
-          </span>
-        )}
-      </div>
-      <p class="text-base text-ink-soft">{entry.location ? `${entry.org} · ${entry.location}` : entry.org}</p>
-      {entry.highlights && (
-        <ul class="mt-4 max-w-prose list-disc space-y-2 pl-6 text-base text-ink-soft marker:text-ink-soft">
-          {entry.highlights.map((point) => (
-            <li>{point[lang]}</li>
-          ))}
-        </ul>
-      )}
-      {entry.tags && (
-        <ul class="mt-4 flex flex-wrap gap-2">
-          {entry.tags.map((tag) => (
-            <li class="rounded-full bg-pastel-blue px-4 py-1 text-sm font-medium text-ink">{tag}</li>
-          ))}
-        </ul>
-      )}
-    </li>
+    <TimelineItem entry={entry} lang={lang} />
   ))}
 </ol>

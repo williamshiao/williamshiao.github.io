@@ -1,0 +1,68 @@
+---
+import { Image } from "astro:assets";
+import Link from "./Link.astro";
+import Tag from "./Tag.astro";
+import Todo from "../Todo.astro";
+import type { Project, ProjectLinkKind } from "../../data/projects";
+import { DESTINATION_TINT } from "../../lib/tints";
+import { CARD_CLASSES } from "../../lib/ui";
+import { t, type Lang, type StringKey } from "../../i18n/strings";
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const s = t(lang);
+
+const linkLabel: Record<ProjectLinkKind, StringKey> = {
+  video: "projectsLinkVideo",
+  play: "projectsLinkPlay",
+  page: "projectsLinkPage",
+};
+---
+
+<article class:list={[CARD_CLASSES, "flex h-full flex-col overflow-hidden"]}>
+  {project.image ? (
+    <Image
+      src={project.image.src}
+      alt={project.image.alt[lang]}
+      widths={[400, 640, 800]}
+      sizes="(min-width: 64rem) 380px, (min-width: 40rem) 50vw, 100vw"
+      class="aspect-video w-full object-cover"
+    />
+  ) : (
+    <div class="flex aspect-video items-center bg-pastel-lilac p-4">
+      <Todo text={`TODO(WILLIAM): a 16:9 still from ${project.title.en}.`} />
+    </div>
+  )}
+  <div class="flex flex-1 flex-col px-6 py-4">
+    <h4 class="font-display text-lg font-semibold text-ink">{project.title[lang]}</h4>
+    <p class="mt-1 text-sm text-ink-soft">
+      {project.year}
+      {project.role && <span> · {project.role[lang]}</span>}
+    </p>
+    {!project.role && (
+      <div class="mt-2">
+        <Todo text="TODO(WILLIAM): role (solo or team of N)." />
+      </div>
+    )}
+    <p class="mt-4 text-base text-ink-soft">{project.summary[lang]}</p>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {project.tags.map((tag) => (
+        <Tag tint={DESTINATION_TINT.work}>{tag}</Tag>
+      ))}
+    </ul>
+    <div class="mt-auto pt-4">
+      {project.link ? (
+        <Link href={project.link.url}>
+          {s[linkLabel[project.link.kind]]}
+          <span class="sr-only">: {project.title[lang]}</span>
+        </Link>
+      ) : (
+        <Todo text={`TODO(WILLIAM): a demo or source link for ${project.title.en}.`} />
+      )}
+    </div>
+  </div>
+</article>

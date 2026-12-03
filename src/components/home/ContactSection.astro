@@ -1,5 +1,10 @@
 ---
 import SectionHeading from "../SectionHeading.astro";
+import Button from "../ui/Button.astro";
+import ContactCard from "../ui/ContactCard.astro";
+import Link from "../ui/Link.astro";
+import { DESTINATION_TINT, TINT_BG } from "../../lib/tints";
+import { CARD_CLASSES } from "../../lib/ui";
 import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../../data/contact";
 import { t, type Lang } from "../../i18n/strings";
 
@@ -13,15 +18,9 @@ const s = t(lang);
 const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 const cards = [
-  { href: GITHUB_URL, label: s.contactGithubLabel, value: display(GITHUB_URL), tint: "bg-pastel-pink", icon: "code" },
-  {
-    href: LINKEDIN_URL,
-    label: s.contactLinkedinLabel,
-    value: display(LINKEDIN_URL),
-    tint: "bg-pastel-pink",
-    icon: "in",
-  },
-];
+  { href: GITHUB_URL, label: s.contactGithubLabel, value: display(GITHUB_URL), icon: "code" },
+  { href: LINKEDIN_URL, label: s.contactLinkedinLabel, value: display(LINKEDIN_URL), icon: "in" },
+] as const;
 
 const facts = [
   { label: s.contactLocationLabel, value: s.contactLocation },
@@ -35,8 +34,13 @@ const facts = [
     {s.contactTitle}
   </SectionHeading>
   <p class="mt-4 max-w-prose text-base text-ink-soft">{s.contactIntro}</p>
-  <div class="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface px-6 py-4 sm:flex-row sm:items-center">
-    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pastel-pink text-ink">
+  <div class:list={[CARD_CLASSES, "mt-8 flex flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center"]}>
+    <span
+      class:list={[
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink",
+        TINT_BG[DESTINATION_TINT.contact],
+      ]}
+    >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
@@ -53,64 +57,21 @@ const facts = [
     </span>
     <div class="min-w-0 flex-1">
       <span class="block font-display text-base font-semibold text-ink">{s.contactEmailLabel}</span>
-      <a
-        href={`mailto:${CONTACT_EMAIL}`}
-        class="inline-flex min-h-11 items-center text-lg break-all text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
-      >
+      <Link href={`mailto:${CONTACT_EMAIL}`} class="text-lg break-all">
         {CONTACT_EMAIL}
-      </a>
+      </Link>
     </div>
     <div class="flex items-center gap-4">
-      <button
-        type="button"
-        hidden
-        data-copy-email={CONTACT_EMAIL}
-        class="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-base font-medium text-ink transition-colors hover:border-accent sm:min-h-9"
-      >
+      <Button variant="secondary" size="sm" hidden data-copy-email={CONTACT_EMAIL}>
         {s.contactCopy}
-      </button>
+      </Button>
       <span role="status" data-copy-status data-copied={s.contactCopied} class="text-sm text-ink-soft"></span>
     </div>
   </div>
   <ul class="mt-4 grid-layout gap-4">
     {cards.map((card) => (
       <li class="col-span-4 sm:col-span-6">
-        <a
-          href={card.href}
-          class="flex items-center gap-4 rounded-2xl border border-line bg-surface px-6 py-4 transition-colors hover:border-accent"
-        >
-          <span class:list={["flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink", card.tint]}>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-5 w-5"
-            >
-              {card.icon === "code" && (
-                <>
-                  <path d="M9 6l-5 6 5 6" />
-                  <path d="M15 6l5 6-5 6" />
-                </>
-              )}
-              {card.icon === "in" && (
-                <>
-                  <rect x="3" y="3" width="18" height="18" rx="4" />
-                  <line x1="7.5" y1="10" x2="7.5" y2="16.5" />
-                  <circle cx="7.5" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
-                  <path d="M11.5 16.5v-4a2.3 2.3 0 0 1 4.6 0v4" />
-                </>
-              )}
-            </svg>
-          </span>
-          <span class="min-w-0">
-            <span class="block font-display text-base font-semibold text-ink">{card.label}</span>
-            <span class="block truncate text-base text-ink-soft">{card.value}</span>
-          </span>
-        </a>
+        <ContactCard {...card} />
       </li>
     ))}
   </ul>

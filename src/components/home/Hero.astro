@@ -1,5 +1,6 @@
 ---
 import HeroPhysics from "../physics/HeroPhysics";
+import Button from "../ui/Button.astro";
 import { t, type Lang } from "../../i18n/strings";
 import { localizePath, RESUME_LANG, RESUME_PATH } from "../../i18n/paths";
 
@@ -46,19 +47,10 @@ const pages = {
     <p class="mx-auto mt-6 max-w-xl text-lg text-balance text-ink sm:text-xl">{s.heroValue}</p>
     <p class="mt-4 text-base text-ink-soft">{s.heroAvailability}</p>
     <div class="mt-8 flex flex-wrap justify-center gap-4">
-      <a
-        href="#work"
-        class="inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-medium text-on-accent hover:bg-accent-text"
-      >
-        {s.heroSeeWork}
-      </a>
-      <a
-        href={RESUME_PATH[lang]}
-        hreflang={RESUME_LANG === lang ? undefined : RESUME_LANG}
-        class="inline-flex min-h-11 items-center rounded-full border border-ink-soft bg-surface px-6 font-medium text-ink hover:border-accent"
-      >
+      <Button href="#work">{s.heroSeeWork}</Button>
+      <Button variant="secondary" href={RESUME_PATH[lang]} hreflang={RESUME_LANG === lang ? undefined : RESUME_LANG}>
         {s.heroResume}
-      </a>
+      </Button>
     </div>
   </div>
 

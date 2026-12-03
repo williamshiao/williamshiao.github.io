@@ -1,4 +1,5 @@
 ---
+import Link from "../components/ui/Link.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import Todo from "../components/Todo.astro";
@@ -25,12 +26,7 @@ const sections: StringKey[] = [
 
 <BaseLayout lang={lang} path={`/work/${study.slug}`} title={study.title[lang]}>
   <article class="mx-auto max-w-content px-4 py-16 sm:px-6">
-    <a
-      href={`${localizePath(lang, "/")}#work`}
-      class="inline-flex min-h-11 items-center text-base font-medium text-accent-text underline underline-offset-4 sm:min-h-6"
-    >
-      {s.workBack}
-    </a>
+    <Link href={`${localizePath(lang, "/")}#work`}>{s.workBack}</Link>
     <div class="mt-6">
       <SectionHeading id="case-title" level={1} destination="work">
         {study.title[lang]}

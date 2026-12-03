@@ -1,4 +1,5 @@
 ---
+import Link from "../ui/Link.astro";
 import { Image } from "astro:assets";
 import SectionHeading from "../SectionHeading.astro";
 import headshot from "../../assets/headshot.jpg";
@@ -29,12 +30,7 @@ const s = t(lang);
       {s.aboutBody.map((sentence) => (
         <p class="text-lg text-ink-soft">{sentence}</p>
       ))}
-      <a
-        href={localizePath(lang, "/about")}
-        class="inline-flex min-h-11 items-center text-base font-medium text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
-      >
-        {s.aboutTimelineLink}
-      </a>
+      <Link href={localizePath(lang, "/about")}>{s.aboutTimelineLink}</Link>
     </div>
   </div>
 </section>

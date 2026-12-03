@@ -1,4 +1,5 @@
 ---
+import Link from "../ui/Link.astro";
 import ArtCard from "../ArtCard.astro";
 import SectionHeading from "../SectionHeading.astro";
 import { FEATURED_ART_IDS, artworks } from "../../data/artworks";
@@ -26,10 +27,7 @@ const featured = FEATURED_ART_IDS.map((id) => artworks.find((a) => a.id === id))
       </li>
     ))}
   </ul>
-  <a
-    href={localizePath(lang, "/art")}
-    class="mt-6 inline-flex min-h-11 items-center text-base font-medium text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
-  >
+  <Link href={localizePath(lang, "/art")} class="mt-6">
     {s.artSeeAll}
-  </a>
+  </Link>
 </section>

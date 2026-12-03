@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets";
 import SectionHeading from "../SectionHeading.astro";
-import Todo from "../Todo.astro";
-import { projects, type ProjectGroup, type ProjectLinkKind } from "../../data/projects";
+import ProjectCard from "../ui/ProjectCard.astro";
+import { projects, type ProjectGroup } from "../../data/projects";
 import { t, type Lang, type StringKey } from "../../i18n/strings";
 
 interface Props {
@@ -16,12 +15,6 @@ const groups: { id: ProjectGroup; heading: StringKey }[] = [
   { id: "engineering", heading: "projectsEngineeringHeading" },
   { id: "games", heading: "projectsGamesHeading" },
 ];
-
-const linkLabel: Record<ProjectLinkKind, StringKey> = {
-  video: "projectsLinkVideo",
-  play: "projectsLinkPlay",
-  page: "projectsLinkPage",
-};
 ---
 
 <section id="projects" aria-labelledby="projects-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
@@ -38,51 +31,8 @@ const linkLabel: Record<ProjectLinkKind, StringKey> = {
         {projects
           .filter((p) => p.group === group.id)
           .map((project) => (
-            <li class="col-span-4 flex flex-col overflow-hidden rounded-2xl sm:col-span-6 lg:col-span-4 border border-line bg-surface">
-              {project.image ? (
-                <Image
-                  src={project.image.src}
-                  alt={project.image.alt[lang]}
-                  widths={[400, 640, 800]}
-                  sizes="(min-width: 64rem) 380px, (min-width: 40rem) 50vw, 100vw"
-                  class="aspect-video w-full object-cover"
-                />
-              ) : (
-                <div class="flex aspect-video items-center bg-pastel-lilac p-4">
-                  <Todo text={`TODO(WILLIAM): a 16:9 still from ${project.title.en}.`} />
-                </div>
-              )}
-              <div class="flex flex-1 flex-col px-6 py-4">
-                <h4 class="font-display text-lg font-semibold text-ink">{project.title[lang]}</h4>
-                <p class="mt-1 text-sm text-ink-soft">
-                  {project.year}
-                  {project.role && <span> · {project.role[lang]}</span>}
-                </p>
-                {!project.role && (
-                  <div class="mt-2">
-                    <Todo text="TODO(WILLIAM): role (solo or team of N)." />
-                  </div>
-                )}
-                <p class="mt-4 text-base text-ink-soft">{project.summary[lang]}</p>
-                <ul class="mt-4 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <li class="rounded-full bg-pastel-lilac px-2 py-1 text-sm font-medium text-ink">{tag}</li>
-                  ))}
-                </ul>
-                <div class="mt-auto pt-4">
-                  {project.link ? (
-                    <a
-                      href={project.link.url}
-                      class="inline-flex min-h-11 items-center gap-2 text-base font-medium text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
-                    >
-                      {s[linkLabel[project.link.kind]]}
-                      <span class="sr-only">: {project.title[lang]}</span>
-                    </a>
-                  ) : (
-                    <Todo text={`TODO(WILLIAM): a demo or source link for ${project.title.en}.`} />
-                  )}
-                </div>
-              </div>
+            <li class="col-span-4 sm:col-span-6 lg:col-span-4">
+              <ProjectCard project={project} lang={lang} />
             </li>
           ))}
       </ul>
