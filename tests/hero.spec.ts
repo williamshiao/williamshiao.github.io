@@ -208,3 +208,40 @@ test.describe("P4.4 performance", () => {
     expect(ms / count).toBeLessThanOrEqual(4);
   });
 });
+
+test.describe("P4.5 mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("shapes stay inside the hero, below the header", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
+    const hero = (await page.locator("[data-hero]").boundingBox())!;
+    for (let sample = 0; sample < 10; sample++) {
+      const boxes = await page
+        .locator("[data-hero] svg [data-shape]")
+        .evaluateAll((gs) => gs.map((g) => g.getBoundingClientRect().toJSON() as DOMRect));
+      for (const b of boxes) {
+        // Rotated boxes grow a little past the true outline; 8 px covers that.
+        expect(b.top).toBeGreaterThanOrEqual(hero.y - 8);
+        expect(b.left).toBeGreaterThanOrEqual(hero.x - 8);
+        expect(b.right).toBeLessThanOrEqual(hero.x + hero.width + 8);
+        expect(b.bottom).toBeLessThanOrEqual(hero.y + hero.height + 8);
+      }
+      await page.waitForTimeout(200);
+    }
+  });
+
+  test("a tap gives a decorative shape a push", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("/");
+    const shape = page.locator("[data-hero] svg [data-shape][data-interactive='false']").first();
+    await shape.waitFor({ state: "attached" });
+    // Let the spawn drift die down so only the tap moves it.
+    await page.waitForTimeout(15_000);
+    const before = (await shape.boundingBox())!;
+    await page.touchscreen.tap(before.x + before.width / 2, before.y + before.height / 2);
+    await page.waitForTimeout(500);
+    const after = (await shape.boundingBox())!;
+    expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeGreaterThan(20);
+  });
+});
