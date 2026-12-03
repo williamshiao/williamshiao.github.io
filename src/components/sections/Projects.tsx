@@ -47,10 +47,7 @@ export function Projects() {
             {projects
               .filter((p) => p.group === group.id)
               .map((project) => (
-                <article
-                  key={project.id}
-                  className="flex flex-col rounded-2xl border border-line bg-canvas px-5 py-4"
-                >
+                <article key={project.id} className="flex flex-col rounded-2xl border border-line bg-canvas px-5 py-4">
                   <div className="flex items-baseline justify-between gap-3">
                     <h4 data-blob-target="text" className="font-display text-base font-semibold text-ink">
                       {project.title[lang]}

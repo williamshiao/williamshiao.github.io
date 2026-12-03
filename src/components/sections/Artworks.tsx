@@ -46,12 +46,7 @@ export function Artworks() {
             data-blob-target
           >
             <div className="aspect-square overflow-hidden rounded-lg outline outline-2 outline-offset-2 outline-line transition-transform group-hover:-translate-y-1">
-              <img
-                src={artwork.image}
-                alt={artwork.title}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
+              <img src={artwork.image} alt={artwork.title} loading="lazy" className="h-full w-full object-cover" />
             </div>
             <figcaption className="mt-2 text-sm">
               <span className="block truncate font-medium text-ink">{artwork.title}</span>

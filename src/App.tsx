@@ -180,7 +180,11 @@ function App() {
           without being painted, and pointer-events-none/aria-hidden since
           it's never meant to be seen or interacted with. */}
       {measuringPageId && (
-        <div className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center p-6" style={{ visibility: "hidden" }} aria-hidden>
+        <div
+          className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center p-6"
+          style={{ visibility: "hidden" }}
+          aria-hidden
+        >
           <div
             ref={measureRef}
             className="w-full max-w-[760px] max-h-[78vh] overflow-y-auto rounded-[2rem] border-[3px] p-8 sm:p-10"

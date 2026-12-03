@@ -48,8 +48,7 @@ const en: Strings = {
   pageHintTitle: "Every shape opens something",
   journeyLabel: "Journey",
   journeyTitle: "My Journey",
-  journeyIntro:
-    "Software engineering, film and game pipelines, and now usability & UX — the path so far.",
+  journeyIntro: "Software engineering, film and game pipelines, and now usability & UX — the path so far.",
   projectsLabel: "Projects",
   projectsTitle: "Projects",
   projectsIntro: "Engines, tools and games I've built — most with a demo you can watch or play.",
@@ -82,8 +81,7 @@ const fr: Strings = {
     "Génie logiciel, pipelines de cinéma et de jeux vidéo, et maintenant utilisabilité et UX — mon parcours jusqu'ici.",
   projectsLabel: "Projets",
   projectsTitle: "Projets",
-  projectsIntro:
-    "Des moteurs, des outils et des jeux que j'ai créés — la plupart avec une démo à regarder ou à jouer.",
+  projectsIntro: "Des moteurs, des outils et des jeux que j'ai créés — la plupart avec une démo à regarder ou à jouer.",
   projectsEngineeringHeading: "Ingénierie",
   projectsGamesHeading: "Jeux",
   projectsLinkVideo: "Voir la démo",

@@ -18,9 +18,7 @@ export function Journey() {
                 entry.kind === "work" ? "bg-ditto" : "bg-surface"
               }`}
             />
-            <p className="font-pixel text-[0.6rem] uppercase tracking-widest text-ink-soft/80">
-              {entry.period[lang]}
-            </p>
+            <p className="font-pixel text-[0.6rem] uppercase tracking-widest text-ink-soft/80">{entry.period[lang]}</p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
               <h3 data-blob-target="text" className="font-display text-lg font-semibold text-ink">
                 {entry.title[lang]}
@@ -31,9 +29,7 @@ export function Journey() {
                 </span>
               )}
             </div>
-            <p className="text-sm text-ink-soft">
-              {entry.location ? `${entry.org} · ${entry.location}` : entry.org}
-            </p>
+            <p className="text-sm text-ink-soft">{entry.location ? `${entry.org} · ${entry.location}` : entry.org}</p>
             {entry.highlights && (
               <ul className="mt-3 space-y-1.5">
                 {entry.highlights.map((point, i) => (

@@ -25,12 +25,7 @@
  * clutter has room to breathe on a big screen, less on a small one.
  */
 
-export type ShapeKind =
-  | "circle"
-  | "rect"
-  | "triangle"
-  | "switch"
-  | "language-toggle";
+export type ShapeKind = "circle" | "rect" | "triangle" | "switch" | "language-toggle";
 
 export interface ShapeSpec {
   id: string;
@@ -98,7 +93,7 @@ const HUE_JITTER = 8;
  * picked at random still harmonize. */
 function randomColor(): string {
   const base = PALETTE_HUES[Math.floor(Math.random() * PALETTE_HUES.length)];
-  const hue = ((base + randomBetween(-HUE_JITTER, HUE_JITTER)) % 360 + 360) % 360;
+  const hue = (((base + randomBetween(-HUE_JITTER, HUE_JITTER)) % 360) + 360) % 360;
   const saturation = randomBetween(55, 70);
   const lightness = randomBetween(32, 48);
   return `hsl(${hue.toFixed(0)}deg ${saturation.toFixed(0)}% ${lightness.toFixed(0)}%)`;
@@ -212,7 +207,9 @@ export function generateShapes(viewportWidth: number, viewportHeight: number): S
   // random ones.
   const bigCount = PAGE_SHAPES.length + decorativeBigCount;
 
-  const small = Array.from({ length: smallCount }, (_, i) => makeShape(`small-${i}`, false, "small", SMALL_SIZE, scale));
+  const small = Array.from({ length: smallCount }, (_, i) =>
+    makeShape(`small-${i}`, false, "small", SMALL_SIZE, scale),
+  );
   // The first big shapes are always plain rects, not randomly picked —
   // they're the ones that open a real page (see PAGE_SHAPES and
   // FloatingShapes' click-to-expand), and forcing them to already be the

@@ -284,11 +284,14 @@ function updateClipShapeElement(
   }
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const rotate = (dx: number, dy: number) => `${(x + dx * cos - dy * sin).toFixed(1)},${(y + dx * sin + dy * cos).toFixed(1)}`;
+  const rotate = (dx: number, dy: number) =>
+    `${(x + dx * cos - dy * sin).toFixed(1)},${(y + dx * sin + dy * cos).toFixed(1)}`;
   if (spec.kind === "triangle") {
     el.setAttribute(
       "points",
-      regularPolygonVertices(3, spec.size * KNOCKOUT_CLIP_SHRINK).map((p) => rotate(p.x, p.y)).join(" "),
+      regularPolygonVertices(3, spec.size * KNOCKOUT_CLIP_SHRINK)
+        .map((p) => rotate(p.x, p.y))
+        .join(" "),
     );
     return;
   }
@@ -494,7 +497,13 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       const wallOpts = { isStatic: true, restitution: 1, friction: 0 };
       topWall = Bodies.rectangle(cx, plate.top - t / 2, plate.width + t * 2, t, wallOpts);
       leftWall = Bodies.rectangle(plate.left - t / 2, plate.top + plate.height / 2, t, plate.height + t * 2, wallOpts);
-      rightWall = Bodies.rectangle(plate.right + t / 2, plate.top + plate.height / 2, t, plate.height + t * 2, wallOpts);
+      rightWall = Bodies.rectangle(
+        plate.right + t / 2,
+        plate.top + plate.height / 2,
+        t,
+        plate.height + t * 2,
+        wallOpts,
+      );
       floorWall = Bodies.rectangle(cx, plate.bottom + t / 2, plate.width + t * 2, t, wallOpts);
       Composite.add(engine.world, [topWall, leftWall, rightWall, floorWall]);
       snapFloorToTarget();
@@ -1235,7 +1244,15 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     // beginShrink/swapPanelTo) — two of these can genuinely be running at
     // once, each driving a different shape, hence activePanelAnimFrames
     // being a set rather than one shared handle.
-    function animatePanelTo(ps: PanelState, toHw: number, toHh: number, toX: number, toY: number, durationMs: number, onDone?: () => void) {
+    function animatePanelTo(
+      ps: PanelState,
+      toHw: number,
+      toHh: number,
+      toX: number,
+      toY: number,
+      durationMs: number,
+      onDone?: () => void,
+    ) {
       const body = bodies[ps.index];
       const fromHw = ps.hw;
       const fromHh = ps.hh;
@@ -1724,7 +1741,15 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         labelElements[i]?.setAttribute("transform", `translate(${b.position.x.toFixed(2)} ${b.position.y.toFixed(2)})`);
         elements[i].setAttribute("transform", transform);
         if (knockoutClipShapeEls[i]) {
-          updateClipShapeElement(knockoutClipShapeEls[i], specs[i], b.position.x, b.position.y, b.angle, knockoutOriginX, knockoutOriginY);
+          updateClipShapeElement(
+            knockoutClipShapeEls[i],
+            specs[i],
+            b.position.x,
+            b.position.y,
+            b.angle,
+            knockoutOriginX,
+            knockoutOriginY,
+          );
         }
       }
 
