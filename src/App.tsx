@@ -16,9 +16,8 @@ interface OpenPanel {
   accentColor: string;
 }
 
-// The old tab-bar-driven layout (TabBar, ContentPanel, config/tabs) is
-// shelved, not deleted — every real page (Journey, Projects, Artworks, Contact)
-// is wired up instead via FloatingShapes' click-to-expand: clicking its
+// Every real page (Journey, Projects, Artworks, Contact) is reached
+// through FloatingShapes' click-to-expand: clicking its
 // shape grows it in place into a panel and reports back here (onOpenPanel)
 // once that finishes, at which point this renders the actual page content
 // on top of it. See
@@ -29,7 +28,7 @@ interface OpenPanel {
 // Language is owned up in LanguageProvider (see main.tsx), not here — the
 // language-toggle shape reads/writes the same localStorage key on its own
 // and just reports forward (onToggleLanguage) when it flips, the same
-// pattern the panel/night-mode/glow shapes already use for the things
+// pattern the panel/night-mode shapes already use for the things
 // *they* own.
 function App() {
   const [openPanel, setOpenPanel] = useState<OpenPanel | null>(null);

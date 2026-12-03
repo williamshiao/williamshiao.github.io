@@ -1,14 +1,6 @@
 import { useEffect, useRef } from "react";
 import Matter from "matter-js";
 import { generateShapes, type ShapeSpec } from "./shapes";
-import {
-  createDittoNodes,
-  computeRestEdgeLengths,
-  stepDittoBlob,
-  appendDittoFace,
-  DITTO_BODY_HALF_EXTENT_RATIO,
-  type DittoBlobState,
-} from "./dittoBlob";
 import { STRINGS, type Lang } from "../../i18n/strings";
 import { panelBackgroundTint } from "../../utils/color";
 
@@ -74,7 +66,7 @@ import { panelBackgroundTint } from "../../utils/color";
  * lights up" reads as a much more deliberate reveal than a plain
  * opacity snap the moment gravity engages. The system cursor turns into
  * a pointer over anything that really does something on click (a pageId
- * shape, the switch, the glow button), not just anything that merely
+ * shape, the switch, the globe), not just anything that merely
  * darkens on hover. The Journey shape specifically also opens
  * *itself*, no click needed, the moment it collides with anything once
  * it's down on the second page (see handleJourneyAutoOpen) — a
@@ -88,25 +80,6 @@ import { panelBackgroundTint } from "../../utils/color";
  * index.css redefines, so it repaints the whole site without any
  * component needing to know night mode exists.
  *
- * Every shape (except the switch, which reads as UI chrome rather than a
- * toy) also emits a soft blurred glow in its own color, on a separate
- * layer *behind* the solid shapes — just a blurred, translucent, enlarged
- * copy of its own silhouette, composited normally (no blend mode). An
- * earlier version blended overlapping glows together via
- * `mix-blend-mode: plus-lighter` inside an isolated layer, which looked
- * nice but forced the browser to composite the whole glow layer in its
- * own isolated pass every frame — with several blurred, constantly-moving
- * elements that measurably cost frame rate, so it was removed in favor of
- * plain layered transparency.
- *
- * A third special shape — a light bulb (see makeGlowButtonShape/
- * spawnGlowButton) — toggles that whole glow layer on/off, the same
- * click path as the switch and the pageId panel. Shelved for now (not
- * spawned — see generateShapes), same as Ditto below, since a visitor had
- * no way to discover glowEnabled defaulted to *on* other than the bulb
- * itself; the glow layer now starts off and stays off until the bulb (or
- * some other affordance) comes back.
- *
  * The other pageId shapes — Projects, Artworks and Contact — work exactly
  * like Journey (see above), minus the auto-open: just the regular click.
  * Contact is what an envelope shape and a `</>` code-badge shape used to
@@ -117,7 +90,7 @@ import { panelBackgroundTint } from "../../utils/color";
  *
  * One more: a little globe (see makeLanguageToggleShape/toggleLanguage)
  * flips the site's language — FloatingShapes owns reading/writing that
- * choice (localStorage, same as night mode/glow) and just reports the new
+ * choice (localStorage, same as night mode) and just reports the new
  * value up via onToggleLanguage so LanguageProvider (see
  * context/LanguageContext.tsx), which owns the actual translated copy,
  * knows to re-render.
@@ -202,17 +175,6 @@ const LABEL_HIDE_MS = 200;
 // sees, so it reads as instant.
 const AUTO_EXPAND_DELAY_MS = 0;
 
-// Every shape's soft color glow — see the intro comment for how the
-// overlap-blending actually works. Modeled on the Hero's own background
-// glow blobs (see Hero.tsx: huge blur relative to size, low opacity) so
-// it reads as the same kind of soft ambient light, not a crisp colored
-// ring — bigger shapes get a proportionally wider blur so it still fades
-// out fully rather than looking like a smaller, tighter version.
-const GLOW_SCALE = 1.45;
-const GLOW_OPACITY = 0.22;
-const GLOW_BLUR_SMALL = 16;
-const GLOW_BLUR_BIG = 34;
-
 // One wheel notch/flick snaps the whole way to the other section — smooth,
 // not instant, and not a fast snap either.
 const SNAP_DURATION_MS = 900;
@@ -292,7 +254,7 @@ function regularPolygonVertices(sides: number, radius: number, rotationOffset = 
  * into plain coordinates every frame sidesteps that entirely. */
 function createClipShapeElement(spec: ShapeSpec): SVGCircleElement | SVGPolygonElement {
   const ns = "http://www.w3.org/2000/svg";
-  if (spec.kind === "circle" || spec.kind === "glow-button" || spec.kind === "language-toggle") {
+  if (spec.kind === "circle" || spec.kind === "language-toggle") {
     const el = document.createElementNS(ns, "circle");
     el.setAttribute("r", String(spec.size * KNOCKOUT_CLIP_SHRINK));
     return el;
@@ -330,7 +292,7 @@ function updateClipShapeElement(
     );
     return;
   }
-  // rect/switch/ditto — all rectangular colliders (see createShapeBody).
+  // rect/switch — all rectangular colliders (see createShapeBody).
   // Sharp corners rather than chamfered; a small approximation that
   // doesn't matter at this scale.
   const hw = spec.size * KNOCKOUT_CLIP_SHRINK;
@@ -356,15 +318,8 @@ function createShapeBody(spec: ShapeSpec, x: number, y: number): Matter.Body {
     frictionStatic: 0,
     angle: spec.rotation ?? 0,
   };
-  if (spec.kind === "circle" || spec.kind === "glow-button" || spec.kind === "language-toggle") {
+  if (spec.kind === "circle" || spec.kind === "language-toggle") {
     return Bodies.circle(x, y, spec.size, common);
-  }
-  if (spec.kind === "ditto") {
-    // A square collider (chamfered like any other rect shape) rather than
-    // a circle, sized to roughly match the squircle skin's own footprint
-    // — see dittoBlob's DITTO_BODY_HALF_EXTENT_RATIO.
-    const half = spec.size * DITTO_BODY_HALF_EXTENT_RATIO;
-    return Bodies.rectangle(x, y, half * 2, half * 2, { ...common, chamfer: { radius: half * 0.3 } });
   }
   if (spec.kind === "switch" || spec.kind === "rect") {
     return Bodies.rectangle(x, y, spec.size * 2, (spec.size2 ?? spec.size) * 2, {
@@ -385,8 +340,6 @@ function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
     el.setAttribute("fill", spec.color);
     return el;
   }
-  // Note: "ditto" doesn't go through this function — it gets its own
-  // soft-body path + face group (see spawnDittoBlob below).
   if (spec.kind === "rect") {
     const el = document.createElementNS(ns, "rect");
     const w = spec.size * 2;
@@ -406,51 +359,6 @@ function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
   el.setAttribute("points", points);
   el.setAttribute("fill", spec.color);
   return el;
-}
-
-/** A blurred, enlarged, translucent silhouette in the shape's own color,
- * composited normally (no blend mode — see the intro comment for why).
- * Ditto draws as a plain circle here (its actual body is a circle too —
- * see createShapeBody — the soft-body skin is a purely visual layer on
- * top, no need to chase its wobble for something this soft-edged
- * anyway). */
-function createGlowElement(spec: ShapeSpec, filterId: string): SVGGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const g = document.createElementNS(ns, "g") as SVGGElement;
-  g.setAttribute("filter", `url(#${filterId})`);
-  g.setAttribute("opacity", String(GLOW_OPACITY));
-
-  if (spec.kind === "rect") {
-    const w = spec.size * GLOW_SCALE;
-    const h = (spec.size2 ?? spec.size) * GLOW_SCALE;
-    const el = document.createElementNS(ns, "rect");
-    el.setAttribute("x", String(-w));
-    el.setAttribute("y", String(-h));
-    el.setAttribute("width", String(w * 2));
-    el.setAttribute("height", String(h * 2));
-    el.setAttribute("rx", String(Math.min(w, h) * 0.35));
-    el.setAttribute("fill", spec.color);
-    g.appendChild(el);
-    return g;
-  }
-  if (spec.kind === "triangle") {
-    const el = document.createElementNS(ns, "polygon");
-    el.setAttribute(
-      "points",
-      regularPolygonVertices(3, spec.size * GLOW_SCALE)
-        .map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`)
-        .join(" "),
-    );
-    el.setAttribute("fill", spec.color);
-    g.appendChild(el);
-    return g;
-  }
-  // circle + ditto
-  const el = document.createElementNS(ns, "circle");
-  el.setAttribute("r", String(spec.size * GLOW_SCALE));
-  el.setAttribute("fill", spec.color);
-  g.appendChild(el);
-  return g;
 }
 
 /** Whether hovering this shape should turn the cursor into a pointer —
@@ -647,30 +555,8 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     const shapes = generateShapes(window.innerWidth, window.innerHeight);
     const ns = "http://www.w3.org/2000/svg";
 
-    function makeBlurFilter(id: string, stdDeviation: number): SVGFilterElement {
-      const filter = document.createElementNS(ns, "filter") as unknown as SVGFilterElement;
-      filter.setAttribute("id", id);
-      // Generous margin so the blur isn't clipped to the element's own
-      // tight bounding box, which would cut it off with a hard edge.
-      filter.setAttribute("x", "-150%");
-      filter.setAttribute("y", "-150%");
-      filter.setAttribute("width", "400%");
-      filter.setAttribute("height", "400%");
-      const blur = document.createElementNS(ns, "feGaussianBlur");
-      blur.setAttribute("stdDeviation", String(stdDeviation));
-      filter.appendChild(blur);
-      return filter;
-    }
     const defs = document.createElementNS(ns, "defs");
-    defs.appendChild(makeBlurFilter("glow-blur-small", GLOW_BLUR_SMALL));
-    defs.appendChild(makeBlurFilter("glow-blur-big", GLOW_BLUR_BIG));
     svg.appendChild(defs);
-
-    // Glows live behind the solid shapes, layered with plain transparency
-    // (see the intro comment for why this isn't a blend-mode/isolated
-    // stacking context anymore).
-    const glowLayer = document.createElementNS(ns, "g");
-    svg.appendChild(glowLayer);
 
     const shapeLayer = document.createElementNS(ns, "g");
     svg.appendChild(shapeLayer);
@@ -683,9 +569,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     const bodies: Matter.Body[] = [];
     const elements: SVGGElement[] = [];
     const specs: ShapeSpec[] = [];
-    // Parallel to the above; null for the switch, which skips the glow
-    // entirely (see the intro comment).
-    const glowElements: (SVGGElement | null)[] = [];
     // Parallel too; non-null only for the one shape with a pageId/label
     // (see spawnLabelFor). Faded in slowly the moment its shape actually
     // lands on the floor (see the collisionStart listener below), hidden
@@ -700,14 +583,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     // tracked so scrolling back up before it fires can cancel it instead of
     // popping the panel open after the user's already left.
     let autoExpandTimer: ReturnType<typeof setTimeout> | null = null;
-
-    // Ditto gets a real rigid circle body too (see createShapeBody) so it
-    // collides with everything normally, but its *visual* is a soft-body
-    // skin driven by that body instead of a plain circle — see
-    // dittoBlob.ts. dittoIndex is which slot in bodies/elements/specs it
-    // lives in, so the render loop below can special-case just that one.
-    let dittoBlob: DittoBlobState | null = null;
-    let dittoIndex = -1;
 
     // Night mode: the single source of truth is the <html> attribute
     // itself (index.html's inline script already applies a saved
@@ -744,48 +619,9 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       updateSwitchVisual();
     }
 
-    // Glow on/off, toggled by the push-button (see spawnGlowButton) —
-    // just hides the whole glowLayer rather than tearing down/rebuilding
-    // its contents, so turning it back on is instant. Defaults to *off*
-    // for a first-time visitor (only an explicit prior "true" turns it on)
-    // — the bulb that used to make this discoverable/reversible is
-    // currently shelved (see generateShapes), so a visitor with no saved
-    // preference should see the plainer, opt-in state, not an effect
-    // that's already on with no visible way to find out why or turn it off.
-    let glowEnabled = (() => {
-      try {
-        return localStorage.getItem("ditto-glow-enabled") === "true";
-      } catch {
-        return false;
-      }
-    })();
-    let glowButton: { glassEl: SVGCircleElement; rayEls: SVGLineElement[] } | null = null;
-    if (!glowEnabled) glowLayer.style.display = "none";
-
-    function updateGlowButtonVisual() {
-      if (!glowButton) return;
-      glowButton.glassEl.setAttribute("fill", glowEnabled ? "#fde047" : "var(--color-surface)");
-      // The rays are the light actually being emitted — only make sense
-      // to show while the glow itself is on.
-      for (const ray of glowButton.rayEls) {
-        ray.style.display = glowEnabled ? "" : "none";
-      }
-    }
-
-    function toggleGlow() {
-      glowEnabled = !glowEnabled;
-      glowLayer.style.display = glowEnabled ? "" : "none";
-      try {
-        localStorage.setItem("ditto-glow-enabled", String(glowEnabled));
-      } catch {
-        // Private browsing/storage disabled — same as night mode above.
-      }
-      updateGlowButtonVisual();
-    }
-
     // Language, toggled by the globe shape (see spawnLanguageToggle).
     // FloatingShapes owns reading/writing localStorage itself here (same
-    // as night mode/glow), and just reports the new value upward
+    // as night mode), and just reports the new value upward
     // (onToggleLanguage) so the rest of the app — which owns the actual
     // translated copy — knows to re-render.
     let currentLang: Lang = (() => {
@@ -865,9 +701,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       specs.push(spec);
       Composite.add(engine.world, body);
 
-      const glow = createGlowElement(spec, spec.interactive ? "glow-blur-big" : "glow-blur-small");
-      glowLayer.appendChild(glow);
-      glowElements.push(glow);
       spawnLabelFor(spec);
 
       const g = document.createElementNS(ns, "g") as SVGGElement;
@@ -875,34 +708,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       g.appendChild(createShapeElement(spec));
       shapeLayer.appendChild(g);
       elements.push(g);
-    }
-
-    function spawnDittoBlob(spec: ShapeSpec, x: number, y: number, vx: number, vy: number) {
-      const body = createShapeBody(spec, x, y);
-      Body.setVelocity(body, { x: vx, y: vy });
-      Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
-      bodies.push(body);
-      specs.push(spec);
-      Composite.add(engine.world, body);
-
-      const glow = createGlowElement(spec, "glow-blur-small");
-      glowLayer.appendChild(glow);
-      glowElements.push(glow);
-      spawnLabelFor(spec);
-
-      const g = document.createElementNS(ns, "g") as SVGGElement;
-      const pathEl = document.createElementNS(ns, "path") as SVGPathElement;
-      pathEl.setAttribute("fill", spec.color);
-      g.appendChild(pathEl);
-      const faceEl = document.createElementNS(ns, "g") as SVGGElement;
-      appendDittoFace(faceEl, spec.size);
-      g.appendChild(faceEl);
-      shapeLayer.appendChild(g);
-      elements.push(g);
-
-      dittoIndex = bodies.length - 1;
-      const dittoNodes = createDittoNodes(x, y, spec.size);
-      dittoBlob = { nodes: dittoNodes, restEdgeLengths: computeRestEdgeLengths(dittoNodes), pathEl, faceEl };
     }
 
     // Styled after a traditional stencil-icon light switch: a bold-outline
@@ -922,7 +727,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
       bodies.push(body);
       specs.push(spec);
-      glowElements.push(null); // no glow — reads as UI chrome, not a toy
       spawnLabelFor(spec);
       Composite.add(engine.world, body);
 
@@ -1000,131 +804,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       updateSwitchVisual();
     }
 
-    // A little light bulb — radiating rays, glass, a coiled filament, and
-    // a ridged screw base — that toggles the glow layer on click (see
-    // toggleGlow). Same stencil-family outline treatment as the switch:
-    // bold var(--color-ink) strokes, a var(--color-surface)-ish base and
-    // shadow so it always matches the current theme.
-    function spawnGlowButton(spec: ShapeSpec, x: number, y: number, vx: number, vy: number) {
-      const body = createShapeBody(spec, x, y);
-      Body.setVelocity(body, { x: vx, y: vy });
-      Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
-      bodies.push(body);
-      specs.push(spec);
-      glowElements.push(null); // no glow — it's UI chrome, not a toy
-      spawnLabelFor(spec);
-      Composite.add(engine.world, body);
-
-      const r = spec.size;
-      const line = "var(--color-ink)";
-      const strokeWidth = Math.max(1.2, r * 0.075);
-
-      const g = document.createElementNS(ns, "g") as SVGGElement;
-      g.style.transition = "filter 0.15s ease";
-
-      // A soft resting shadow beneath the whole icon.
-      const shadow = document.createElementNS(ns, "ellipse");
-      shadow.setAttribute("cy", String(r * 0.82));
-      shadow.setAttribute("rx", String(r * 0.34));
-      shadow.setAttribute("ry", String(r * 0.06));
-      shadow.setAttribute("fill", line);
-      shadow.setAttribute("opacity", "0.15");
-      g.appendChild(shadow);
-
-      const glassCy = -r * 0.18;
-      const glassR = r * 0.52;
-
-      // Rays — the light actually being emitted, so they only exist while
-      // the glow is on (see updateGlowButtonVisual). Skips straight down,
-      // where the base sits.
-      const rayEls: SVGLineElement[] = [];
-      const rayInner = glassR + r * 0.1;
-      const rayOuter = glassR + r * 0.34;
-      for (const deg of [-90, -45, 0, 45, 135, 180, -135]) {
-        const rad = (deg * Math.PI) / 180;
-        const c = Math.cos(rad);
-        const s = Math.sin(rad);
-        const ray = document.createElementNS(ns, "line") as SVGLineElement;
-        ray.setAttribute("x1", (c * rayInner).toFixed(2));
-        ray.setAttribute("y1", (glassCy + s * rayInner).toFixed(2));
-        ray.setAttribute("x2", (c * rayOuter).toFixed(2));
-        ray.setAttribute("y2", (glassCy + s * rayOuter).toFixed(2));
-        ray.setAttribute("stroke", line);
-        ray.setAttribute("stroke-width", String(strokeWidth));
-        ray.setAttribute("stroke-linecap", "round");
-        g.appendChild(ray);
-        rayEls.push(ray);
-      }
-
-      // The glass bulb — its fill is the on/off state color (see
-      // updateGlowButtonVisual), everything else is fixed ink/surface.
-      const glassEl = document.createElementNS(ns, "circle") as SVGCircleElement;
-      glassEl.setAttribute("cy", String(glassCy));
-      glassEl.setAttribute("r", String(glassR));
-      glassEl.setAttribute("stroke", line);
-      glassEl.setAttribute("stroke-width", String(strokeWidth));
-      g.appendChild(glassEl);
-
-      // A coiled filament inside the glass — two loops, not a plain
-      // zigzag, so it actually reads as a wire spring rather than a
-      // lightning bolt.
-      const fw = glassR * 0.38;
-      const topY = glassCy - glassR * 0.25;
-      const midY = glassCy - glassR * 0.02;
-      const botY = glassCy + glassR * 0.45;
-      const filament = document.createElementNS(ns, "path");
-      filament.setAttribute(
-        "d",
-        `M ${(-fw * 0.75).toFixed(2)} ${botY.toFixed(2)} ` +
-          `C ${(-fw * 1.15).toFixed(2)} ${(glassCy + glassR * 0.05).toFixed(2)}, ${(-fw * 0.5).toFixed(2)} ${topY.toFixed(2)}, 0 ${midY.toFixed(2)} ` +
-          `C ${(fw * 0.5).toFixed(2)} ${topY.toFixed(2)}, ${(fw * 1.15).toFixed(2)} ${(glassCy + glassR * 0.05).toFixed(2)}, ${(fw * 0.75).toFixed(2)} ${botY.toFixed(2)}`,
-      );
-      filament.setAttribute("fill", "none");
-      filament.setAttribute("stroke", line);
-      filament.setAttribute("stroke-width", String(strokeWidth * 0.75));
-      filament.setAttribute("stroke-linecap", "round");
-      g.appendChild(filament);
-
-      // Ridged screw base — several stacked bands tapering slightly,
-      // rather than one plate with a couple of lines across it, plus a
-      // flat bottom cap.
-      const bandCount = 4;
-      const bandH = r * 0.09;
-      const bandGap = r * 0.045;
-      let bandY = glassCy + glassR * 0.86;
-      let bandW = r * 0.6;
-      for (let i = 0; i < bandCount; i++) {
-        const band = document.createElementNS(ns, "rect");
-        band.setAttribute("x", String(-bandW / 2));
-        band.setAttribute("y", bandY.toFixed(2));
-        band.setAttribute("width", String(bandW));
-        band.setAttribute("height", String(bandH));
-        band.setAttribute("rx", String(bandH * 0.3));
-        band.setAttribute("fill", spec.color);
-        band.setAttribute("stroke", line);
-        band.setAttribute("stroke-width", String(strokeWidth * 0.75));
-        g.appendChild(band);
-        bandY += bandH + bandGap;
-        bandW *= 0.94;
-      }
-      const cap = document.createElementNS(ns, "rect");
-      cap.setAttribute("x", String(-bandW / 2));
-      cap.setAttribute("y", bandY.toFixed(2));
-      cap.setAttribute("width", String(bandW));
-      cap.setAttribute("height", String(r * 0.08));
-      cap.setAttribute("rx", String(r * 0.02));
-      cap.setAttribute("fill", spec.color);
-      cap.setAttribute("stroke", line);
-      cap.setAttribute("stroke-width", String(strokeWidth * 0.75));
-      g.appendChild(cap);
-
-      shapeLayer.appendChild(g);
-      elements.push(g);
-
-      glowButton = { glassEl, rayEls };
-      updateGlowButtonVisual();
-    }
-
     // A little globe — toggles the site's language on click (see
     // toggleLanguage) and shows the *current* language as a short code
     // rendered right on the icon, the same way the switch/bulb show
@@ -1135,7 +814,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
       bodies.push(body);
       specs.push(spec);
-      glowElements.push(null);
       spawnLabelFor(spec);
       Composite.add(engine.world, body);
 
@@ -1203,12 +881,8 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       const speed = spec.sizeTier === "small" ? SPAWN_SPEED_SMALL : SPAWN_SPEED_BIG;
       const vx = Math.cos(dir) * speed;
       const vy = Math.sin(dir) * speed;
-      if (spec.kind === "ditto") {
-        spawnDittoBlob(spec, x, y, vx, vy);
-      } else if (spec.kind === "switch") {
+      if (spec.kind === "switch") {
         spawnLightSwitch(spec, x, y, vx, vy);
-      } else if (spec.kind === "glow-button") {
-        spawnGlowButton(spec, x, y, vx, vy);
       } else if (spec.kind === "language-toggle") {
         spawnLanguageToggle(spec, x, y, vx, vy);
       } else {
@@ -1665,9 +1339,7 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       // color the real panel (App.tsx) uses too, and beginShrink for the
       // reverse.
       rectEl.style.fill = panelBackgroundTint(spec.color);
-      // A glowing UI panel would read as a bug, not a feature, and the
-      // label's job is done the instant it's actually been clicked.
-      if (glowElements[index]) glowElements[index]!.style.display = "none";
+      // The label's job is done the instant the shape has been clicked.
       if (labelElements[index]) {
         labelElements[index]!.style.transitionDuration = `${LABEL_HIDE_MS}ms`;
         labelElements[index]!.style.opacity = "0";
@@ -1743,7 +1415,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         const restored = createShapeBody(ps.spec, ps.x, ps.y);
         replaceBodyAt(ps.index, restored);
         elements[ps.index].replaceChildren(createShapeElement(ps.spec));
-        if (glowElements[ps.index]) glowElements[ps.index]!.style.display = "";
         // Only show the label again if we're still actually settled on
         // the bottom page — closing a panel can now also be the first
         // half of heading all the way back to the hero (see goToHero),
@@ -1847,8 +1518,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         if (!started) setPanelNavigating(false);
       } else if (hitSpec.kind === "switch") {
         toggleNightMode();
-      } else if (hitSpec.kind === "glow-button") {
-        toggleGlow();
       } else if (hitSpec.kind === "language-toggle") {
         toggleLanguage();
       }
@@ -2050,17 +1719,9 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
         const transform = `translate(${b.position.x.toFixed(2)} ${b.position.y.toFixed(2)}) rotate(${(b.angle * (180 / Math.PI)).toFixed(2)})`;
-        glowElements[i]?.setAttribute("transform", transform);
         // Position-only, no rotation — a label should stay upright and
         // legible even if the shape it's riding on settles at an angle.
         labelElements[i]?.setAttribute("transform", `translate(${b.position.x.toFixed(2)} ${b.position.y.toFixed(2)})`);
-        if (dittoBlob && i === dittoIndex) {
-          // The blob's path/face are drawn in absolute coordinates and
-          // updated directly (see stepDittoBlob) — no <g> transform here,
-          // that would double up with the translate it already bakes in.
-          stepDittoBlob(dittoBlob, b.position.x, b.position.y, b.angle);
-          continue;
-        }
         elements[i].setAttribute("transform", transform);
         if (knockoutClipShapeEls[i]) {
           updateClipShapeElement(knockoutClipShapeEls[i], specs[i], b.position.x, b.position.y, b.angle, knockoutOriginX, knockoutOriginY);
@@ -2091,7 +1752,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       Composite.clear(engine.world, false);
       Engine.clear(engine);
       defs.remove();
-      glowLayer.remove();
       shapeLayer.remove();
       labelLayer.remove();
       if (knockoutCopy) knockoutCopy.style.clipPath = "";

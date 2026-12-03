@@ -29,9 +29,7 @@ export type ShapeKind =
   | "circle"
   | "rect"
   | "triangle"
-  | "ditto"
   | "switch"
-  | "glow-button"
   | "language-toggle";
 
 export interface ShapeSpec {
@@ -57,7 +55,7 @@ export interface ShapeSpec {
   label?: string;
   /** Which population this shape belongs to for spawn-speed purposes (see
    * FloatingShapes) — not derivable from `interactive` alone, since the
-   * switch/bulb/language shapes are small-sized but still `interactive:
+   * switch/language shapes are small-sized but still `interactive:
    * true`. */
   sizeTier: "small" | "big";
   /** True for any shape whose click does something real (open a page,
@@ -199,8 +197,7 @@ const PAGE_SHAPES: { pageId: string; label: string }[] = [
 ];
 
 /** Builds the full shape list for a given viewport: 2 fixed small UI shapes
- * (switch, language toggle — the glow-toggle bulb is shelved for now, see
- * below) plus the four big pageId shapes (Journey, Projects, Artworks,
+ * (switch, language toggle) plus the four big pageId shapes (Journey, Projects, Artworks,
  * Contact) are always present regardless of size — those are real
  * features, not filler — but the purely decorative population, and every
  * shape's own size, scale with the viewport (see computeShapeScale). */
@@ -208,10 +205,9 @@ export function generateShapes(viewportWidth: number, viewportHeight: number): S
   const scale = computeShapeScale(viewportWidth, viewportHeight);
   const decorativeSmallCount = clampCount(BASE_DECORATIVE_SMALL * scale, 1, 6);
   const decorativeBigCount = clampCount(BASE_DECORATIVE_BIG * scale, 2, 7);
-  // 3 fixed-position small slots (switch, then one currently-decorative
-  // slot where the glow bulb used to always be — see below —, then
-  // language) come first, then the decorative random ones.
-  const smallCount = 3 + decorativeSmallCount;
+  // 2 fixed small UI shapes (switch, language) come first, then the
+  // decorative random ones.
+  const smallCount = 2 + decorativeSmallCount;
   // One fixed pageId shape per entry in PAGE_SHAPES, then the decorative
   // random ones.
   const bigCount = PAGE_SHAPES.length + decorativeBigCount;
@@ -231,38 +227,9 @@ export function generateShapes(viewportWidth: number, viewportHeight: number): S
     big[i].pageId = page.pageId;
     big[i].label = page.label;
   });
-  // One guaranteed light switch, always in the first small slot — see
-  // FloatingShapes' toggleNightMode. (Ditto is shelved for now — see
-  // makeDittoShape/dittoBlob.ts, kept but unused so it's easy to bring
-  // back later.)
-  if (small.length > 0) small[0] = makeLightSwitchShape(scale);
-  // The glow-toggle bulb (makeGlowButtonShape) used to always take the
-  // second slot here — shelved for now (see FloatingShapes' glowEnabled
-  // comment for why), so that slot is just an ordinary decorative shape
-  // like the rest of the population until it comes back.
-  // And the language toggle, in the third slot.
-  if (small.length > 2) small[2] = makeLanguageToggleShape(scale);
+  small[0] = makeLightSwitchShape(scale);
+  small[1] = makeLanguageToggleShape(scale);
   return [...small, ...big];
-}
-
-/**
- * A little easter egg: one of the small shapes is always Ditto itself,
- * rendered in FloatingShapes as a soft-body blob (see ./dittoBlob) with
- * the character's classic asymmetric face — one oval eye, one flat line
- * eye, a wavy mouth.
- */
-export function makeDittoShape(scale: number): ShapeSpec {
-  const [min, max] = scaleRange(SMALL_SIZE.circle, scale);
-  // A touch bigger than a typical small shape so it actually reads as
-  // "someone drew a face on this" rather than disappearing into the mix.
-  return {
-    id: "ditto",
-    kind: "ditto",
-    color: "#f0abfc",
-    size: randomBetween(min, max) * 1.15,
-    interactive: false,
-    sizeTier: "small",
-  };
 }
 
 /**
@@ -288,30 +255,10 @@ export function makeLightSwitchShape(scale: number): ShapeSpec {
 }
 
 /**
- * A little light bulb — glass + filament + a screw base, in the same
- * stencil-icon style as the switch (see makeLightSwitchShape) — that
- * toggles the shape glow effect on click (see FloatingShapes'
- * toggleGlow/spawnGlowButton). Same "always present, fixed size"
- * treatment as the switch, and for the same reason: `color` is the
- * base's CSS-var fill, always matching the site's current surface tone.
- */
-export function makeGlowButtonShape(scale: number): ShapeSpec {
-  return {
-    id: "glow-button",
-    kind: "glow-button",
-    color: "var(--color-surface)",
-    size: 24 * scale,
-    interactive: true,
-    hasClickAction: true,
-    sizeTier: "small",
-  };
-}
-
-/**
  * A little globe that toggles the site's language (see FloatingShapes'
  * toggleLanguage/LanguageContext) — shows the *current* language as a
  * short code (EN/FR) rendered directly on the icon, the same way the
- * switch/bulb show their own on/off state.
+ * switch shows its own on/off state.
  */
 export function makeLanguageToggleShape(scale: number): ShapeSpec {
   return {
