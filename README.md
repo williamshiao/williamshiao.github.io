@@ -20,19 +20,23 @@ push around with your cursor.
 
 ## How the physics hero works
 
-- **Generated shapes.** `src/components/physics/shapes.ts` builds a fresh set of circles, rounded rects and triangles on
-  every load, sized from the viewport's area so the board reads the same on a phone and a large monitor.
-- **One Matter.js world, one SVG.** Each shape is a Matter body plus an SVG group. Every frame the engine steps once and
-  each group gets its body's position and angle as a `transform`.
-- **The cursor is a body.** A heavy invisible circle follows the pointer and is sub-stepped between frames, so a fast
-  flick shoves shapes with realistic velocity instead of tunneling through them.
+- **Generated shapes, same layout every visit.** `bodies.ts` builds circles, rounded rects and triangles sized from
+  the hero's area, from a fixed seed (`seededRandom.ts`), so a given screen size always gets the same layout.
+- **Text stays readable.** Each hero text block (`data-hero-obstacle`) is a static box in the world, padded by 16 px.
+  Shapes spawn clear of it and bounce off it (`engine.ts`).
+- **One Matter.js world, one SVG.** Each shape is a Matter body plus an SVG group (`renderSvg.ts`). The world steps at
+  a fixed 60 Hz and each group gets its body's position and angle as a `transform`. Labeled shapes carry a real link
+  over them, so middle-click and "open in new tab" work.
+- **The cursor is a body.** A heavy invisible circle follows a mouse or pen and is sub-stepped between frames, so a
+  fast flick shoves shapes with realistic velocity instead of tunneling through them. On touch screens a tap nudges a
+  shape instead (`pointer.ts`).
 - **Elastic, with a little drag.** Collisions keep all their energy, and a small air resistance stops repeated cursor
   bumps from speeding the board up forever.
 - **Easter-egg controls.** A light-switch shape toggles dark mode and a globe switches language. The header has the
   real controls for both.
 - **Polite motion.** Under `prefers-reduced-motion` the shapes settle into a still layout and no animation loop
-  starts. A "Pause motion" button stops them too, and the loop also stops when the hero is off screen or the tab is
-  hidden.
+  starts. A "Pause motion" button stops them too, and the loop also stops when the hero is off screen, the tab is
+  hidden or every shape has come to rest.
 
 ## Local setup
 
@@ -44,7 +48,7 @@ npm run dev
 ```
 
 Other scripts: `npm run build`, `npm run preview`, `npm run typecheck` (`astro check`), `npm run lint`,
-`npm run format`. Run the browser checks against a build with `npm run build && npx playwright test` (uses your
+`npm run format`, `npm run test:unit` (Vitest, for the physics logic). Run the browser checks against a build with `npm run build && npx playwright test` (uses your
 installed Chrome).
 
 ## Deploy
