@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  /* Pastel, low-saturation base palette — the site stays quiet so Ditto can be loud. */
   --color-canvas: #fbfaf8;
   --color-surface: #ffffff;
   --color-ink: #241f2e;
@@ -14,7 +13,6 @@
   --color-pastel-mint: #dcf0e6;
   --color-pastel-sand: #f5ecd9;
 
-  /* Ditto's signature saturated pink/purple — reserved for the cursor + its accents. */
   --color-ditto: #c026d3;
   --color-ditto-dark: #8b1aa0;
   --color-ditto-light: #f0abfc;
@@ -24,15 +22,6 @@
   --font-pixel: "Press Start 2P", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Night mode — toggled by clicking the light-switch shape (see
-   FloatingShapes' toggleNightMode). Higher specificity than the bare
-   `:root` above so it always wins regardless of source order, and it
-   redefines the same token names rather than introducing new ones, so
-   every component that already reads --color-ink/--color-surface/etc.
-   via a Tailwind utility repaints automatically — nothing else needs to
-   know night mode exists. Deliberately leaves the pastel/ditto accent
-   tokens alone: they're saturated enough to still read as soft glows
-   against a dark canvas. */
 :root[data-theme="dark"] {
   --color-canvas: #16131f;
   --color-surface: #211d2c;
@@ -56,12 +45,6 @@
   }
 }
 
-/* A page-shape's panel content (see App.tsx) fades in on mount rather than
-   snapping to full opacity the instant the shape finishes growing into it
-   — the panel's own background color has already smoothly transitioned to
-   match by then (see FloatingShapes' beginExpand), so this is just the
-   readable content settling in a beat after, not a color change of its
-   own. A small upward drift reads as "arriving", not just "appearing". */
 @keyframes panel-content-in {
   from {
     opacity: 0;

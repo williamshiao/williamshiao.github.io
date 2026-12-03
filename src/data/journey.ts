@@ -1,25 +1,16 @@
 import type { Localized } from "../i18n/localized";
 
-// The professional/academic path, newest first, drawn from the software
-// engineering CV (the fullest and most recent of the CV variants). Work and
-// study share one timeline on purpose — the point of this page is the
-// path, not a résumé's separate Education/Experience sections.
 export type JourneyKind = "work" | "study";
 
 export interface JourneyEntry {
   id: string;
   kind: JourneyKind;
-  /** Role or degree. */
   title: Localized;
-  /** Company or school — proper names, not translated. */
   org: string;
-  /** Omitted when the org's own name already says where it is. */
   location?: string;
   period: Localized;
-  /** Small pill next to the title, e.g. "Internship". */
   note?: Localized;
   highlights?: Localized[];
-  /** Tools/tech actually named in that entry's own bullets. */
   tags?: string[];
 }
 

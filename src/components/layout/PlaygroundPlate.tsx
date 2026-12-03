@@ -1,10 +1,5 @@
-/**
- * The one continuous white "habitat" the shapes live in — a single element
- * spanning the whole scrollable playground height, not two separate boxes
- * with a gap between them, so scrolling from the zero-g top down to the
- * gravity-settled bottom reads as one seamless space. `data-plate-bounds`
- * is what FloatingShapes reads for wall placement.
- */
+/** The surface the shapes live on; FloatingShapes builds its walls from
+ * the `data-plate-bounds` box. */
 export function PlaygroundPlate() {
   return (
     <div

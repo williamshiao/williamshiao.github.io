@@ -1,14 +1,5 @@
-/**
- * The site's bilingual copy — every UI string lives here once, in both
- * languages, rather than scattered across components with the French
- * bolted on separately later. Components read it through useLanguage()'s
- * `t()` (see ../context/LanguageContext), never straight from STRINGS.
- *
- * TODO(content): the English copy here is still the same placeholder text
- * used everywhere else in this project (see Hero.tsx, App.tsx) — finalize
- * both languages together once the real bio/copy is written, rather than
- * translating a draft that's about to change anyway.
- */
+/** Every UI string in both languages. Components read it through
+ * useLanguage().t(), never directly. */
 
 export type Lang = "en" | "fr";
 

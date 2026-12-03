@@ -1,11 +1,6 @@
 import { useLanguage } from "../../context/LanguageContext";
 import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../../data/contact";
 
-// Link cards, not the shape-icon treatment the old envelope/code-badge
-// shapes had — this panel *is* their consolidated destination now (see
-// FloatingShapes' intro comment and ./shapes' single "contact" pageId
-// shape), so the icons just need to read clearly at UI scale, not carry a
-// whole stencil-icon personality of their own.
 function EnvelopeIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-5 w-5" aria-hidden>
@@ -33,10 +28,6 @@ function CodeIcon() {
   );
 }
 
-// A simplified, single-color take on the LinkedIn glyph (a badge with an
-// "i" and an "n") drawn as plain strokes so it sits at the same visual
-// weight as the envelope/code icons above, rather than dropping in the
-// full two-tone brand mark.
 function LinkedInIcon() {
   return (
     <svg
@@ -63,8 +54,6 @@ export function Contact() {
     <div className="space-y-8">
       <p className="text-ink-soft">{t("contactIntro")}</p>
       <div className="grid gap-4 sm:grid-cols-3">
-        {/* A plain mailto: link — opens the visitor's own mail client with
-            the address pre-filled; nothing is sent automatically. */}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
           className="group flex items-center gap-4 rounded-2xl border border-line bg-canvas px-5 py-4 transition-colors hover:border-ditto"

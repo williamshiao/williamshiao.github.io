@@ -1,14 +1,8 @@
-// Real pieces pulled from the ArtStation portfolio (see ARTSTATION_URL) —
-// same order ArtStation itself lists them in (newest first). Images live in
-// public/art/ as static files (not imported through Vite) since they're
-// fixed content, not build assets that ever change.
 export interface Artwork {
   id: string;
   title: string;
   year: string;
-  /** Root-relative path into public/art/ — the site has no Vite base path. */
   image: string;
-  /** The piece's own ArtStation page, for "open full size" / attribution. */
   url: string;
 }
 

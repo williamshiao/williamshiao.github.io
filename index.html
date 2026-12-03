@@ -10,10 +10,7 @@
     />
     <title>William Shiao — Portfolio</title>
     <script>
-      // Applies a saved night-mode preference before first paint so
-      // returning visitors don't see a flash of the light theme — the
-      // switch shape (see FloatingShapes' toggleNightMode) is the only
-      // thing that ever sets this key.
+      // Runs before first paint so a saved dark theme doesn't flash light.
       try {
         if (localStorage.getItem("ditto-night-mode") === "true") {
           document.documentElement.setAttribute("data-theme", "dark");

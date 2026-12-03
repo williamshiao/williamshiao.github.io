@@ -2,9 +2,6 @@ import { useLanguage } from "../../context/LanguageContext";
 import { ARTSTATION_URL, artworks } from "../../data/artworks";
 
 function ArtstationMarkIcon() {
-  // ArtStation's own mark (the stylized "A" arrow) — simplified to a single
-  // path so it inherits currentColor like the Contact panel's icons do,
-  // rather than shipping their multi-tone brand SVG wholesale.
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden>
       <path d="M13.98 3H8.71l8.53 14.77 2.63-4.55L13.98 3ZM4.29 16.23 1.66 20.8H21v-1.6H5.51l-1.22-2.97ZM10.02 8.36 4.03 18.7h5.34l6-10.35-5.35-.01Z" />
@@ -12,10 +9,6 @@ function ArtstationMarkIcon() {
   );
 }
 
-// A small art showcase — a handful of personal drawings plus a prominent
-// link out to the full ArtStation portfolio (see ../../data/artworks). Same
-// click-to-expand panel treatment as Journey/Contact (see
-// ../physics/FloatingShapes' "artworks" pageId).
 export function Artworks() {
   const { t } = useLanguage();
   return (

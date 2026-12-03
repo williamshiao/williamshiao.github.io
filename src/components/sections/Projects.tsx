@@ -32,9 +32,6 @@ function ExternalIcon() {
   );
 }
 
-// Two groups (what was built for coursework/engineering vs. the games) on
-// the same card grid — each card links straight out to its demo when there
-// is one (see ../../data/projects for where those links come from).
 export function Projects() {
   const { lang, t } = useLanguage();
   return (
@@ -65,8 +62,6 @@ export function Projects() {
                       </span>
                     ))}
                   </div>
-                  {/* mt-auto pins the link row to the card's bottom, so links line
-                      up across a row of cards with different amounts of text. */}
                   {project.link && (
                     <div className="mt-auto pt-4">
                       <a

@@ -1,28 +1,10 @@
 /**
- * Shape definitions for the floating/falling physics playground. Colors and
- * sizes are randomized fresh on every page load (generateShapes), not
- * baked in — only the kind mix and size/color *ranges* are fixed here.
- *
- * Two tiers: a larger population of small, purely decorative shapes, and a
- * handful of significantly bigger ones (`interactive: true`) that are meant
- * to eventually be the site's real page navigation — for now that just
- * means they're the only ones that respond to hover once settled (see
- * FloatingShapes), but keeping the flag on the shape itself now means the
- * later "click a big shape to open a page" step doesn't need to touch this
- * file again.
- *
- * Any shape that gets a `pageId` (see ShapeSpec) must be forced to
- * `kind: "rect"` when it's created, and given a short `label` — see
- * generateShapes for where that happens for the current four (Journey,
- * Projects, Artworks, Contact).
- *
- * Every size (both the random ranges and the fixed UI shapes' own sizes)
- * is scaled by generateShapes' viewport-derived `scale` — see
- * computeShapeScale — so the whole board reads proportionally the same
- * on a small phone as on a huge monitor, rather than the same fixed pixel
- * sizes reading as tiny on one and cramped/oversized on the other. Shape
- * *count* scales with it too, within its own bounds — more decorative
- * clutter has room to breathe on a big screen, less on a small one.
+ * Shape definitions for the physics playground. Kinds, sizes and colors are
+ * generated per page load; this file fixes only their ranges. Small shapes
+ * are decoration, big ones (`interactive`) respond to hover, and big ones
+ * with a `pageId` open a page and are always rects, so the expand animation
+ * never has to change silhouette. All sizes scale with the viewport (see
+ * computeShapeScale).
  */
 
 export type ShapeKind = "circle" | "rect" | "triangle" | "switch" | "language-toggle";
@@ -31,33 +13,13 @@ export interface ShapeSpec {
   id: string;
   kind: ShapeKind;
   color: string;
-  /** Circle: radius. Rect: half-width/half-height define the box. Triangle: circumradius. */
   size: number;
-  /** Rect only — the box's other half-extent (size is half-width, this is half-height). */
   size2?: number;
   rotation?: number;
   interactive: boolean;
-  /** Set on each big shape that currently opens a real page (see
-   * FloatingShapes' click-to-expand) — undefined means "just decorative
-   * hover feedback for now", same as any other non-interactive shape.
-   * Always paired with `kind: "rect"` (see generateShapes) — the expand
-   * animation swaps the shape to a rectangle regardless of its original
-   * kind, so starting from one already keeps that transition seamless
-   * instead of visibly changing silhouette the instant it begins. */
   pageId?: string;
-  /** The short label FloatingShapes renders on top of a pageId shape once
-   * it's clickable — what the user is actually about to open. */
   label?: string;
-  /** Which population this shape belongs to for spawn-speed purposes (see
-   * FloatingShapes) — not derivable from `interactive` alone, since the
-   * switch/language shapes are small-sized but still `interactive:
-   * true`. */
   sizeTier: "small" | "big";
-  /** True for any shape whose click does something real (open a page,
-   * flip a setting, follow a link) — as opposed to `interactive`, which
-   * just means "eligible for hover darken" and is true for every big
-   * shape whether or not it has a real destination yet. Drives the
-   * pointer-cursor affordance in FloatingShapes (see isClickableSpec). */
   hasClickAction?: boolean;
 }
 
@@ -81,16 +43,9 @@ function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
-// Hues pulled straight from the site's own pastel accents + Ditto's magenta
-// (see index.css --color-pastel-* / --color-ditto) so the shapes always
-// read as "this site's palette", not an arbitrary rainbow — a fresh mix of
-// these on every reload stays varied without ever clashing.
 const PALETTE_HUES = [338, 292, 262, 205, 152, 40];
 const HUE_JITTER = 8;
 
-/** A color drawn from the curated palette above (small hue jitter for
- * variety) at a consistent saturation/lightness band, so any two shapes
- * picked at random still harmonize. */
 function randomColor(): string {
   const base = PALETTE_HUES[Math.floor(Math.random() * PALETTE_HUES.length)];
   const hue = (((base + randomBetween(-HUE_JITTER, HUE_JITTER)) % 360) + 360) % 360;
@@ -105,12 +60,7 @@ interface SizeRange {
   triangle: [number, number];
 }
 
-// These ranges (and the fixed UI shapes' own sizes below) are tuned at
-// scale 1 — i.e. at REFERENCE_WIDTH x REFERENCE_HEIGHT — and multiplied
-// by the viewport-derived scale everywhere they're actually used.
 const SMALL_SIZE: SizeRange = { circle: [26, 42], rectHalf: [24, 38], triangle: [30, 46] };
-// Roughly 3x the small tier — unmistakably a different class of object, not
-// just "a slightly bigger circle".
 const BIG_SIZE: SizeRange = { circle: [95, 135], rectHalf: [80, 115], triangle: [100, 140] };
 
 function scaleRange([min, max]: [number, number], scale: number): [number, number] {
@@ -149,19 +99,13 @@ function makeShape(
   return { id, kind, color, size: randomBetween(min, max), interactive, sizeTier };
 }
 
-// Reference viewport the fixed sizes/counts below are tuned at (scale 1)
-// — a common, roughly "typical desktop" size — clamped so the board
-// never shrinks to an unreadable smudge on a tiny phone or balloons to
-// comically large on an ultrawide/4K monitor.
 const REFERENCE_WIDTH = 1920;
 const REFERENCE_HEIGHT = 1080;
 const MIN_SCALE = 0.45;
 const MAX_SCALE = 1.6;
 
-/** A single linear scale factor derived from how the given viewport's
- * *area* compares to the reference one (sqrt of the area ratio, since
- * area scales with the square of a linear size) — applied to every
- * shape's size, and to how many decorative shapes there are. */
+/** Linear scale factor from the viewport's area relative to the reference
+ * viewport (square root, since area grows with the square of size). */
 export function computeShapeScale(viewportWidth: number, viewportHeight: number): number {
   const areaRatio = (viewportWidth * viewportHeight) / (REFERENCE_WIDTH * REFERENCE_HEIGHT);
   const linear = Math.sqrt(areaRatio);
@@ -172,18 +116,9 @@ function clampCount(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)));
 }
 
-// Decorative-tier counts at scale 1 — matches what this project was
-// actually tuned/tested at, so a "typical desktop" visitor sees the same
-// board as before; everyone else's count scales proportionally from here.
 const BASE_DECORATIVE_SMALL = 3;
 const BASE_DECORATIVE_BIG = 3;
 
-// The pages that get a fixed big shape, in scroll-timeline order (see
-// FloatingShapes' pageShapeIndices — it follows spawn order, which is this
-// order): the first is the one that opens itself on landing, and Contact
-// deliberately comes last as where the tour ends. The label is only the
-// English default — FloatingShapes swaps in the current language's own
-// copy (see its pageLabelKeyFor).
 const PAGE_SHAPES: { pageId: string; label: string }[] = [
   { pageId: "journey", label: "Journey" },
   { pageId: "projects", label: "Projects" },
@@ -191,31 +126,18 @@ const PAGE_SHAPES: { pageId: string; label: string }[] = [
   { pageId: "contact", label: "Contact" },
 ];
 
-/** Builds the full shape list for a given viewport: 2 fixed small UI shapes
- * (switch, language toggle) plus the four big pageId shapes (Journey, Projects, Artworks,
- * Contact) are always present regardless of size — those are real
- * features, not filler — but the purely decorative population, and every
- * shape's own size, scale with the viewport (see computeShapeScale). */
+/** Builds the shape list for a viewport: the switch, the language globe and
+ * one shape per page are always present; the decorative count scales. */
 export function generateShapes(viewportWidth: number, viewportHeight: number): ShapeSpec[] {
   const scale = computeShapeScale(viewportWidth, viewportHeight);
   const decorativeSmallCount = clampCount(BASE_DECORATIVE_SMALL * scale, 1, 6);
   const decorativeBigCount = clampCount(BASE_DECORATIVE_BIG * scale, 2, 7);
-  // 2 fixed small UI shapes (switch, language) come first, then the
-  // decorative random ones.
   const smallCount = 2 + decorativeSmallCount;
-  // One fixed pageId shape per entry in PAGE_SHAPES, then the decorative
-  // random ones.
   const bigCount = PAGE_SHAPES.length + decorativeBigCount;
 
   const small = Array.from({ length: smallCount }, (_, i) =>
     makeShape(`small-${i}`, false, "small", SMALL_SIZE, scale),
   );
-  // The first big shapes are always plain rects, not randomly picked —
-  // they're the ones that open a real page (see PAGE_SHAPES and
-  // FloatingShapes' click-to-expand), and forcing them to already be the
-  // same kind the expand animation turns everything into is what keeps
-  // that transition seamless rather than snapping from round/triangular
-  // to rectangular the instant it starts growing.
   const big = Array.from({ length: bigCount }, (_, i) =>
     makeShape(`big-${i}`, true, "big", BIG_SIZE, scale, i < PAGE_SHAPES.length ? "rect" : undefined),
   );
@@ -229,15 +151,8 @@ export function generateShapes(viewportWidth: number, viewportHeight: number): S
   return [...small, ...big];
 }
 
-/**
- * Another shape that's always present rather than randomly generated: a
- * small rocker-switch-shaped rectangle that toggles the whole site's
- * night mode when clicked (see FloatingShapes' toggleNightMode/
- * spawnLightSwitch). Fixed size/proportions (not randomized like the
- * decorative tier) since it needs to reliably read as "a switch", and
- * `color` is a CSS var rather than a literal color so its plate always
- * matches the site's *current* surface tone, light or dark.
- */
+/** The night-mode light switch. Fixed proportions so it reads as a switch;
+ * the CSS-var color keeps its plate matched to the current theme. */
 export function makeLightSwitchShape(scale: number): ShapeSpec {
   return {
     id: "light-switch",
@@ -251,12 +166,7 @@ export function makeLightSwitchShape(scale: number): ShapeSpec {
   };
 }
 
-/**
- * A little globe that toggles the site's language (see FloatingShapes'
- * toggleLanguage/LanguageContext) — shows the *current* language as a
- * short code (EN/FR) rendered directly on the icon, the same way the
- * switch shows its own on/off state.
- */
+/** The language globe; FloatingShapes draws the current language code on it. */
 export function makeLanguageToggleShape(scale: number): ShapeSpec {
   return {
     id: "language-toggle",

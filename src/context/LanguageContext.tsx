@@ -1,12 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { STRINGS, type Lang, type StringKey } from "../i18n/strings";
 
-// Same localStorage key FloatingShapes' language-toggle shape reads and
-// writes directly (see spawnLanguageToggle/toggleLanguage there) — both
-// sides independently read it once on their own mount, which is why they
-// start in sync with no prop-passing needed; the shape then just reports
-// forward whenever it flips (onToggleLanguage), same pattern as the
-// click-to-expand panel callbacks.
 const STORAGE_KEY = "ditto-lang";
 
 function readInitialLang(): Lang {
@@ -33,8 +27,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Private browsing/storage disabled — the toggle still works for
-      // this visit, it just won't be remembered next time.
+      // Storage can be blocked (private mode); the setting still applies for this visit.
     }
   }, []);
 
@@ -45,7 +38,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
-// The hook belongs next to its provider; not worth a second file for this.
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLanguage(): LanguageContextValue {
   const ctx = useContext(LanguageContext);

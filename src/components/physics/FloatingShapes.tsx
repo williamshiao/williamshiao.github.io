@@ -4,156 +4,29 @@ import { generateShapes, type ShapeSpec } from "./shapes";
 import { STRINGS, type Lang } from "../../i18n/strings";
 import { panelBackgroundTint } from "../../utils/color";
 
-/**
- * A physics playground spanning one continuous, seamless plate (see
- * PlaygroundPlate): zero gravity, zero friction near the top — shapes drift
- * forever, bouncing elastically off the plate's walls, off each other, and
- * off the cursor, which is itself an invisible physical body. Scrolling
- * down engages gravity for as long as you're scrolled past a threshold
- * (scrolling back up disengages it — not a one-way latch): shapes settle
- * (restitution/friction both increase so they actually come to rest
- * instead of bouncing forever), and the cursor stops physically colliding
- * with them (it becomes a sensor — still tracked, just can't knock things
- * around) so you can actually point at and hover a settled shape without
- * shoving it out from under the cursor first.
- *
- * While gravity is engaged, the floor itself continuously tracks the
- * *current* viewport's bottom edge (clamped to the plate's actual bottom)
- * rather than sitting at a fixed document position — so settled shapes are
- * never left behind, scrolled out of view: scrolling down lets them keep
- * falling further, and scrolling up pushes the floor back up through them,
- * carrying them back into view.
- *
- * Two shape tiers (see ./shapes): a larger population of small decorative
- * ones, and a handful of significantly bigger `interactive` ones — only
- * those darken on hover once settled, since they're the ones meant to
- * eventually double as real page navigation.
- *
- * The page itself is only ever fully at the top or fully at the bottom —
- * one wheel gesture snap-scrolls the whole way there (see the wheel
- * listener below), rather than requiring continuous scrolling. Snapping
- * back up to the zero-g section also relaunches every shape upward on the
- * spot (see launchShapesUpward) so the "whimsical floating" feeling
- * restarts immediately instead of shapes just sitting wherever gravity
- * left them.
- *
- * Once at the bottom, scrolling becomes a timeline through every pageId
- * shape in turn (see pageShapeIndices/goToPageShape/goToHero, all in the
- * wheel listener below): down steps to the next one — closing whatever's
- * currently open and opening the next in the same motion, not two separate
- * close-then-click steps — up steps back, and stepping up from the very
- * first page returns to the hero. `pageIndex` (0 = hero, 1..N = which page)
- * is the one source of truth for where the timeline currently is, kept in
- * sync by manual clicks (see handlePointerDown) too, so scrolling
- * afterward always continues on from wherever a click just left off.
- *
- * Clicking any shape tagged with a `pageId` (see ./shapes — always forced
- * to `kind: "rect"`, so growing it never has to visibly snap from
- * round/triangular to rectangular the instant it starts) once settled
- * grows it in place — via Body.scale + Body.setPosition each frame, so
- * it's a real collider the whole time and physically shoves every other
- * shape out of the way as it expands — into a big rounded panel parked
- * at the center of the viewport, at which point the caller (see
- * onOpenPanel) renders that page's real content on top of it. Clicking
- * outside the panel reverses the animation and swaps the body back to
- * its original shape/size, dropping it back into normal gravity like
- * anything else. Its label (see createLabelElement) only starts its slow
- * fade-in the instant the shape actually touches the floor (a real
- * collisionStart against floorWall, see handleFloorCollision) — not the
- * instant gravity merely turns on, which happens while it's still
- * mid-air near the top of the fall. Labeling something before it can be
- * clicked would be confusing, and the extra beat of "falls, lands, *then*
- * lights up" reads as a much more deliberate reveal than a plain
- * opacity snap the moment gravity engages. The system cursor turns into
- * a pointer over anything that really does something on click (a pageId
- * shape, the switch, the globe), not just anything that merely
- * darkens on hover. The Journey shape specifically also opens
- * *itself*, no click needed, the moment it collides with anything once
- * it's down on the second page (see handleJourneyAutoOpen) — a
- * one-time demonstration that clicking a shape does something real,
- * rather than leaving a visitor to discover that on their own; Contact
- * (below) doesn't get that same auto-open, just the regular click.
- *
- * A second special shape — a small rocker-switch rectangle (see
- * makeLightSwitchShape) — toggles the site's night mode on click: flips
- * a `data-theme="dark"` attribute on <html>, which every color token in
- * index.css redefines, so it repaints the whole site without any
- * component needing to know night mode exists.
- *
- * The other pageId shapes — Projects, Artworks and Contact — work exactly
- * like Journey (see above), minus the auto-open: just the regular click.
- * Contact is what an envelope shape and a `</>` code-badge shape used to
- * be, before they were folded into one real page instead of firing off a
- * mailto: link and a GitHub tab directly; see ../sections/Contact.tsx,
- * ../sections/Artworks.tsx and ../sections/Projects.tsx for what's
- * actually inside each once it's open.
- *
- * One more: a little globe (see makeLanguageToggleShape/toggleLanguage)
- * flips the site's language — FloatingShapes owns reading/writing that
- * choice (localStorage, same as night mode) and just reports the new
- * value up via onToggleLanguage so LanguageProvider (see
- * context/LanguageContext.tsx), which owns the actual translated copy,
- * knows to re-render.
- *
- * Matter.js (MIT) rather than custom code: rigid-body elastic collision
- * among several bodies is its home turf. Position/size/color are generated
- * fresh every load (see ./shapes) rather than fixed.
- */
-
 const { Engine, Bodies, Body, Composite, Query, Events } = Matter;
 
 const PLATE_SELECTOR = "[data-plate-bounds]";
-// The element tagged with this (see Hero.tsx) gets a live white "knockout"
-// copy painted above the shapes (see the setup effect below), clipped every
-// frame to their current silhouettes.
 const KNOCKOUT_SELECTOR = "[data-shape-knockout]";
-// The knockout clip geometry (see createClipShapeElement/updateClipShapeElement)
-// is drawn slightly *smaller* than the shape's actual silhouette. Even
-// though its position/size math is exact, it's a CSS clip-path on a plain
-// HTML element referencing an external SVG resource, which Chrome doesn't
-// always repaint in perfect lockstep with the shape's own (differently
-// scheduled) attribute update — a moving/rotating shape can show the white
-// a frame behind, poking past its edge for an instant. Shrinking the clip
-// keeps that slack safely inside the shape instead.
+// The knockout clip is drawn smaller than the shape: Chrome can repaint a CSS
+// clip-path a frame behind the SVG it follows, and the slack hides that lag.
 const KNOCKOUT_CLIP_SHRINK = 0.85;
 const WALL_THICKNESS = 100; // generous, so fast bodies can't tunnel through on one big step
 const CURSOR_RADIUS = 14;
 const CURSOR_MASS = 60; // heavy relative to the shapes — a paddle, not another puck
-// Small shapes drift slower than big ones — at the small tier's size,
-// the same speed as the big shapes read as noticeably more frantic (a
-// smaller object crossing the same distance in the same time just looks
-// faster), especially once several of them start trading momentum in
-// collisions.
 const SPAWN_SPEED_SMALL = 1.2;
 const SPAWN_SPEED_BIG = 2.2; // px/frame, initial drift speed
 
-// Scrolling past this fraction of a viewport height engages gravity.
 const GRAVITY_TRIGGER_FRACTION = 0.4;
-// Floor tracking: kept a little above the literal bottom edge of the
-// viewport, and its own movement is capped per frame (rather than jumping
-// straight to the target) so a big scroll jump can't let it tunnel clean
-// through a resting shape without a collision ever being detected.
 const FLOOR_MARGIN = 24;
+// Capped per frame so a big scroll jump can't move the floor through a resting shape.
 const MAX_FLOOR_STEP = 40;
 
-// Strong enough that shapes actually reach the floor in a couple of
-// seconds rather than drifting down for ages — matters a lot more now that
-// scrolling doubles as a page-to-page timeline (see handleWheel): nobody
-// wants to sit and wait for Journey to fall before it can auto-open.
 const GRAVITY_Y = 4;
-// Shapes bounce elastically off everything while floating (collisions
-// never lose energy — ELASTIC_RESTITUTION/FRICTION), but a small amount
-// of air resistance still bleeds a little speed out of the system over
-// time. Without it, nothing ever removes energy: every bump off the
-// cursor or another shape just keeps adding up, and the whole board
-// gradually turns into a blur. This is deliberately much gentler than
-// Matter's own default (0.01) — enough to cap that runaway buildup
-// without ever visibly slowing shapes to a crawl on their own. SETTLE_*
-// apply only while gravity is engaged, so shapes actually come to rest
-// on the floor instead of bouncing forever; switching back reverts to
-// these.
 const ELASTIC_RESTITUTION = 1;
 const ELASTIC_FRICTION = 0;
+// Collisions are perfectly elastic, so without a little air drag every bump
+// from the cursor adds energy and the board speeds up forever.
 const ELASTIC_FRICTION_AIR = 0.006;
 const SETTLE_RESTITUTION = 0.4;
 const SETTLE_FRICTION = 0.06;
@@ -161,58 +34,22 @@ const SETTLE_FRICTION_AIR = 0.02;
 
 const HOVER_FILTER = "brightness(0.72)";
 
-// A labeled shape's reveal-on-landing is slow and deliberate; every other
-// opacity change on it (hiding again, expand/shrink) stays snappy.
 const LABEL_REVEAL_MS = 1400;
 const LABEL_HIDE_MS = 200;
-// Journey opens itself the instant it collides with anything on the
-// second page (see handleJourneyAutoOpen) — 0ms, not actually
-// synchronous: it's still deferred a tick via setTimeout rather than
-// called straight from the collision callback, since that callback runs
-// *inside* Matter's own Engine.update, and beginExpand mutates the world
-// (swaps the body) — doing that reentrantly, mid-step, is asking for
-// trouble. A macrotask later is still well within the same frame the user
-// sees, so it reads as instant.
+// Deferred a macrotask: collision callbacks run inside Engine.update, and
+// beginExpand swaps bodies, which must not happen mid-step.
 const AUTO_EXPAND_DELAY_MS = 0;
 
-// One wheel notch/flick snaps the whole way to the other section — smooth,
-// not instant, and not a fast snap either.
 const SNAP_DURATION_MS = 900;
-// Swallows the trailing inertial wheel events a trackpad keeps firing after
-// the finger lifts, so momentum from the gesture that just landed can't
-// immediately trigger another one.
 const SNAP_COOLDOWN_MS = 250;
 const WHEEL_DEADZONE = 4;
-// Upward relaunch speed range (px/frame) when snapping back to zero-g.
 const LAUNCH_SPEED_MIN = 9;
 const LAUNCH_SPEED_MAX = 16;
 
-// The expand/shrink panel animation and its resting size, capped so it
-// never gets absurd on a huge monitor. Closing is deliberately much
-// quicker than opening — opening is the reveal, worth lingering on;
-// closing (including the shrink half of a page-to-page swap, see
-// goToPageShape) is just clearing the way for what's next, and dragging
-// that out only makes the whole timeline feel sluggish to navigate.
 const PANEL_OPEN_DURATION_MS = 650;
 const PANEL_CLOSE_DURATION_MS = 260;
-// How long a page-to-page swap (see swapPanelTo) waits after starting the
-// close before starting the open — the two run *mostly* concurrently
-// rather than one strictly after the other, but not starting in the very
-// same instant gives the closing shape's growing/shrinking static collider
-// a head start clearing its own footprint before the next one starts
-// muscling into the same space, which is what actually caused the jank a
-// truly simultaneous start produced (two rapidly resizing static bodies
-// shoving the same floating neighbors around from two directions at once).
 const PANEL_SWAP_OPEN_DELAY_MS = 120;
-// The longest any single expand/shrink/swap should ever legitimately take
-// (PANEL_OPEN_DURATION_MS + PANEL_SWAP_OPEN_DELAY_MS, plus slack) — see
-// setPanelNavigating's watchdog.
 const PANEL_NAVIGATING_WATCHDOG_MS = 3000;
-// Only a fallback for beginExpand's real target size (see onMeasurePanel) —
-// the actual grow animation targets the real panel's measured pixel size
-// whenever that's available, which in practice is always. PANEL_MAX_WIDTH
-// still matches the real panel's own max-w-[760px] (see App.tsx) so the
-// fallback and the real thing agree if this path is ever actually taken.
 const PANEL_MAX_WIDTH = 760;
 const PANEL_MAX_HEIGHT = 640;
 const PANEL_RADIUS = 32;
@@ -237,21 +74,9 @@ function regularPolygonVertices(sides: number, radius: number, rotationOffset = 
   return verts;
 }
 
-/** One shape's silhouette as a plain SVG geometry element for use inside a
- * <clipPath> (see the knockout setup below) — every kind maps to the shape
- * it can actually be touched/overlapped by (mirrors createShapeBody's kind
- * → collider-shape mapping) rather than its drawn icon, since e.g. the
- * switch/envelope/code-badge/globe are all bespoke icons that never go
- * through createShapeElement themselves.
- *
- * Deliberately a circle or a polygon, never a <rect>, and updateClipShapeElement
- * below always writes *absolute* coordinates (cx/cy, or a fresh points list)
- * rather than putting a translate+rotate transform on the element or a
- * wrapping <g> — Chrome does not honor transforms on a <clipPath>'s children
- * when that clipPath is referenced via CSS `clip-path: url(#id)` from a
- * plain HTML element (only from another SVG element), so anything relying
- * on one silently fails to clip at all. Baking the current position/angle
- * into plain coordinates every frame sidesteps that entirely. */
+// Writes absolute coordinates every frame instead of using a transform: Chrome
+// ignores transforms on <clipPath> children when the clip is applied to an HTML
+// element through CSS `clip-path: url(#id)`.
 function createClipShapeElement(spec: ShapeSpec): SVGCircleElement | SVGPolygonElement {
   const ns = "http://www.w3.org/2000/svg";
   if (spec.kind === "circle" || spec.kind === "language-toggle") {
@@ -262,10 +87,6 @@ function createClipShapeElement(spec: ShapeSpec): SVGCircleElement | SVGPolygonE
   return document.createElementNS(ns, "polygon");
 }
 
-/** Recomputes one clip shape element's geometry in place from the body's
- * current world position/angle, offset into the knockout copy's own local
- * coordinate space (originX/originY) — see createClipShapeElement for why
- * this bakes absolute numbers rather than using a transform. */
 function updateClipShapeElement(
   el: SVGCircleElement | SVGPolygonElement,
   spec: ShapeSpec,
@@ -295,9 +116,6 @@ function updateClipShapeElement(
     );
     return;
   }
-  // rect/switch — all rectangular colliders (see createShapeBody).
-  // Sharp corners rather than chamfered; a small approximation that
-  // doesn't matter at this scale.
   const hw = spec.size * KNOCKOUT_CLIP_SHRINK;
   const hh = (spec.size2 ?? spec.size) * KNOCKOUT_CLIP_SHRINK;
   const corners: [number, number][] = [
@@ -313,10 +131,6 @@ function createShapeBody(spec: ShapeSpec, x: number, y: number): Matter.Body {
   const common = {
     restitution: ELASTIC_RESTITUTION,
     friction: ELASTIC_FRICTION,
-    // Every shape spawns into the zero-g section, so it should start with
-    // the elastic-mode drag rather than 0 — setGravityMode only re-applies
-    // this on an actual mode *change*, and a freshly spawned body hasn't
-    // been through one yet.
     frictionAir: ELASTIC_FRICTION_AIR,
     frictionStatic: 0,
     angle: spec.rotation ?? 0,
@@ -330,11 +144,9 @@ function createShapeBody(spec: ShapeSpec, x: number, y: number): Matter.Body {
       chamfer: { radius: Math.min(spec.size, spec.size2 ?? spec.size) * 0.35 },
     });
   }
-  // triangle
   return Bodies.fromVertices(x, y, [regularPolygonVertices(3, spec.size)], common, true);
 }
 
-/** SVG element for a shape's *local* geometry (centered at the origin) — position/rotation are applied via a wrapping <g> transform each frame, so this never needs to change after creation. */
 function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
   const ns = "http://www.w3.org/2000/svg";
   if (spec.kind === "circle") {
@@ -364,35 +176,16 @@ function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
   return el;
 }
 
-/** Whether hovering this shape should turn the cursor into a pointer —
- * i.e. whether clicking it actually does something, not just "eligible
- * for hover darken" (every big shape is that, see ShapeSpec.interactive,
- * even the ones with no real page yet). */
 function isClickableSpec(spec: ShapeSpec): boolean {
   return Boolean(spec.pageId) || Boolean(spec.hasClickAction);
 }
 
-/** A label for a clickable "page" shape (see ShapeSpec.label) — white
- * text with a dark outline (paint-order stroke, not just a fill) so it
- * stays legible over any of the site's randomized shape colors, not just
- * the ones it happens to contrast with. Starts invisible: FloatingShapes
- * fades it in slowly (see the floor-collision listener) the moment the
- * shape actually lands, rather than the instant gravity merely turns on
- * — labeling something mid-fall, before it can be clicked, would be
- * confusing, and revealing it as a quick snap would undersell the
- * moment. Returns null for any shape without a label, so callers can
- * push the result straight into their parallel array without a separate
- * branch. */
 function createLabelElement(spec: ShapeSpec): SVGGElement | null {
   if (!spec.label) return null;
   const ns = "http://www.w3.org/2000/svg";
   const g = document.createElementNS(ns, "g") as SVGGElement;
   g.setAttribute("aria-hidden", "true");
   g.style.opacity = "0";
-  // Duration is set per-trigger (see handleFloorCollision vs. the various
-  // hide points below) rather than fixed here — only the floor-landing
-  // reveal itself should be slow/dramatic; hiding it again (scrolling
-  // back up, opening its panel) should stay snappy.
   g.style.transition = `opacity ${LABEL_HIDE_MS}ms ease`;
   const text = document.createElementNS(ns, "text");
   text.setAttribute("text-anchor", "middle");
@@ -411,41 +204,18 @@ function createLabelElement(spec: ShapeSpec): SVGGElement | null {
 }
 
 interface FloatingShapesProps {
-  /** Called once a clicked shape finishes expanding into its panel — the
-   * caller is responsible for rendering that page's actual content on top
-   * of it (see App.tsx). `accentColor` is the shape's own color, handed
-   * back so the content overlay can echo it (e.g. as a border). */
   onOpenPanel?: (pageId: string, accentColor: string) => void;
-  /** Called the instant the user clicks outside the panel — before the
-   * shrink animation finishes, so the caller can hide its content overlay
-   * right away rather than waiting on the physics. */
   onClosePanel?: () => void;
-  /** Called the instant the language-toggle shape is clicked, with the
-   * *new* language — FloatingShapes owns reading/writing the localStorage
-   * key itself (see toggleLanguage), this just tells the rest of the app
-   * (LanguageProvider) to re-render with the new copy. */
   onToggleLanguage?: (lang: Lang) => void;
-  /** Called synchronously, right before a shape starts growing, to get the
-   * *actual* pixel size that page's real content will render at (see
-   * App.tsx's hidden measurement clone) — used as the grow animation's
-   * target instead of a generic guessed size, so the shape animates
-   * straight to the exact box its real content is about to fill rather
-   * than growing to some other size and then visibly snapping to the
-   * right one the instant the real panel mounts. Expected to return
-   * synchronously (e.g. via ReactDOM.flushSync) since the animation can't
-   * start toward a target it doesn't have yet; a missing callback, or one
-   * that returns a non-positive size, falls back to a generic viewport-
-   * relative guess (see beginExpand) rather than failing to open at all. */
   onMeasurePanel?: (pageId: string) => { width: number; height: number } | null;
 }
 
+/** The Matter.js shape playground drawn into one SVG over the page. Owns the
+ * physics world, the night-mode and language easter-egg shapes, and the
+ * shape-to-panel expand/shrink animation. */
 export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, onMeasurePanel }: FloatingShapesProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const knockoutCopyRef = useRef<HTMLHeadingElement>(null);
-  // Refs rather than effect deps: the physics world below is built exactly
-  // once (see the `[]` dependency array), and re-running all of that just
-  // because the parent passed a fresh inline callback would tear down and
-  // respawn every shape.
   const onOpenPanelRef = useRef(onOpenPanel);
   const onClosePanelRef = useRef(onClosePanel);
   const onToggleLanguageRef = useRef(onToggleLanguage);
@@ -474,10 +244,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     const engine = Engine.create({ gravity: { x: 0, y: 0 } });
     let gravityEngaged = false;
 
-    // Walls are persistent bodies, not rebuilt every time something
-    // changes — top/left/right are fixed to the plate's bounds and only
-    // move on resize; the floor is repositioned every frame (see
-    // updateFloor) while gravity is engaged, tracking the viewport.
     let topWall: Matter.Body | null = null;
     let leftWall: Matter.Body | null = null;
     let rightWall: Matter.Body | null = null;
@@ -509,28 +275,17 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       snapFloorToTarget();
     }
 
-    // The current viewport's bottom edge is always a solid floor — not just
-    // once gravity engages — so zero-g shapes can never drift down past
-    // what's actually on screen and go missing until you scroll to find
-    // them. Still clamped to the plate's real bottom so it never floats
-    // below the habitat itself near the very end of the page.
     function floorTargetBottom(): number {
       const plate = getDocRect(PLATE_SELECTOR);
       const plateBottom = plate ? plate.bottom : window.scrollY + window.innerHeight;
       return Math.min(window.scrollY + window.innerHeight - FLOOR_MARGIN, plateBottom);
     }
 
-    // Used right after (re)building walls, and on a gravity-mode switch —
-    // skips the per-frame step cap so it doesn't visibly crawl into place.
     function snapFloorToTarget() {
       if (!floorWall) return;
       Body.setPosition(floorWall, { x: floorWall.position.x, y: floorTargetBottom() + WALL_THICKNESS / 2 });
     }
 
-    // Called every frame while gravity is engaged: eases the floor toward
-    // the current viewport bottom rather than jumping straight there, so a
-    // big scroll delta in one frame can't let it tunnel through a resting
-    // shape without a collision ever being detected.
     function updateFloor() {
       if (!floorWall) return;
       const targetY = floorTargetBottom() + WALL_THICKNESS / 2;
@@ -544,23 +299,11 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     const handleResize = () => {
       setViewport();
       buildWalls();
-      // Tailwind's responsive breakpoints can change the knockout source's
-      // own position/width (see Hero.tsx's sm:/lg: classes) — layoutKnockoutCopy
-      // is defined further down, but this only ever runs from the listener
-      // below, never synchronously during setup.
       layoutKnockoutCopy();
     };
     window.addEventListener("resize", handleResize);
 
-    // Shape bodies, spread out inside the plate's upper (zero-g) area with
-    // a small random walk of initial velocity — Matter's own solver
-    // untangles any initial overlap over the first few frames.
     const plateRect = getDocRect(PLATE_SELECTOR);
-    // Sizes and decorative-shape counts both scale from the current
-    // viewport (see shapes.ts' computeShapeScale) — read once here at
-    // mount, same as everything else about the initial layout; resizing
-    // afterward adjusts the walls/floor (see handleResize above) but
-    // doesn't respawn shapes out from under whatever's already happening.
     const shapes = generateShapes(window.innerWidth, window.innerHeight);
     const ns = "http://www.w3.org/2000/svg";
 
@@ -570,44 +313,22 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     const shapeLayer = document.createElementNS(ns, "g");
     svg.appendChild(shapeLayer);
 
-    // Labels for clickable "page" shapes live on top of everything else,
-    // so they're never occluded by a neighboring shape drifting over them.
     const labelLayer = document.createElementNS(ns, "g");
     svg.appendChild(labelLayer);
 
     const bodies: Matter.Body[] = [];
     const elements: SVGGElement[] = [];
     const specs: ShapeSpec[] = [];
-    // Parallel too; non-null only for the one shape with a pageId/label
-    // (see spawnLabelFor). Faded in slowly the moment its shape actually
-    // lands on the floor (see the collisionStart listener below), hidden
-    // again while its panel is open (see beginExpand/beginShrink) or once
-    // it's relaunched back into zero-g.
     const labelElements: (SVGGElement | null)[] = [];
-    // Which labeled shapes have already played their landing reveal
-    // during the *current* fall — cleared on every disengage so the same
-    // dramatic beat replays each time it scrolls down and lands again.
     const landedLabelIndices = new Set<number>();
-    // Pending auto-open of Journey (see handleJourneyAutoOpen) —
-    // tracked so scrolling back up before it fires can cancel it instead of
-    // popping the panel open after the user's already left.
     let autoExpandTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // Night mode: the single source of truth is the <html> attribute
-    // itself (index.html's inline script already applies a saved
-    // preference before first paint), so the switch's initial visual just
-    // reads that back rather than tracking its own separate boolean that
-    // could drift out of sync with it.
     let nightMode = document.documentElement.dataset.theme === "dark";
     let lightSwitch: { toggleGroup: SVGGElement; toggleShape: SVGPolygonElement } | null = null;
 
     function updateSwitchVisual() {
       if (!lightSwitch) return;
       const { toggleGroup, toggleShape } = lightSwitch;
-      // The toggle bat is drawn once, angled head at the top (see
-      // spawnLightSwitch) — night mode just flips it upside down around
-      // its own center instead of redrawing it, so the head ends up at
-      // the bottom like a real switch flipped off.
       toggleGroup.setAttribute("transform", nightMode ? "scale(1,-1)" : "scale(1,1)");
       toggleShape.setAttribute("fill", nightMode ? "#4c4a63" : "#fbbf24");
     }
@@ -622,17 +343,11 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       try {
         localStorage.setItem("ditto-night-mode", String(nightMode));
       } catch {
-        // Private browsing/storage disabled — the toggle still works for
-        // this visit, it just won't be remembered next time.
+        // Storage can be blocked (private mode); the setting still applies for this visit.
       }
       updateSwitchVisual();
     }
 
-    // Language, toggled by the globe shape (see spawnLanguageToggle).
-    // FloatingShapes owns reading/writing localStorage itself here (same
-    // as night mode), and just reports the new value upward
-    // (onToggleLanguage) so the rest of the app — which owns the actual
-    // translated copy — knows to re-render.
     let currentLang: Lang = (() => {
       try {
         return localStorage.getItem("ditto-lang") === "fr" ? "fr" : "en";
@@ -647,9 +362,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       languageToggle.textEl.textContent = currentLang.toUpperCase();
     }
 
-    // A small hardcoded lookup rather than threading a labelKey through
-    // ShapeSpec — there are only ever as many entries here as there are
-    // real pages.
     function pageLabelKeyFor(
       pageId: string,
     ): "journeyLabel" | "projectsLabel" | "contactLabel" | "artworksLabel" | null {
@@ -665,7 +377,7 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       try {
         localStorage.setItem("ditto-lang", currentLang);
       } catch {
-        // Private browsing/storage disabled — same as night mode above.
+        // Storage can be blocked (private mode); the setting still applies for this visit.
       }
       updateLanguageVisual();
       for (let i = 0; i < specs.length; i++) {
@@ -677,17 +389,9 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       onToggleLanguageRef.current?.(currentLang);
     }
 
-    // Pushes a label (or the null placeholder) for the shape just added
-    // at the end of bodies/specs/etc — called once per spawn, from every
-    // spawn function, so labelElements always stays index-aligned with
-    // them even though most shapes never have a real label.
     function spawnLabelFor(spec: ShapeSpec) {
       const label = createLabelElement(spec);
       if (label) {
-        // spec.label is only ever the English default (see ./shapes) —
-        // a returning visitor whose saved preference is French should see
-        // the label in French from the very first frame, not just after
-        // they next toggle it themselves.
         const key = spec.pageId ? pageLabelKeyFor(spec.pageId) : null;
         if (key) {
           const textEl = label.querySelector("text");
@@ -698,10 +402,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       labelElements.push(label);
     }
 
-    // Adds one shape to every parallel array/the world/the SVG at once —
-    // used for the initial spawn below (index i's specs/bodies/elements
-    // always refer to the same shape, which the click-to-expand code
-    // below relies on for lookup/restore).
     function spawnShape(spec: ShapeSpec, x: number, y: number, vx: number, vy: number) {
       const body = createShapeBody(spec, x, y);
       Body.setVelocity(body, { x: vx, y: vy });
@@ -719,20 +419,9 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       elements.push(g);
     }
 
-    // Styled after a traditional stencil-icon light switch: a bold-outline
-    // rounded plate, a plus-slot screw at top and bottom, and a chunky
-    // toggle bat with an angled 3D-ish head. Plate/screw/outline color is
-    // var(--color-ink) — always the current theme's text color — so the
-    // icon reads as dark-on-light in day mode and light-on-dark in night
-    // mode, like a stencil cut the opposite way. The toggle's own fill
-    // still color-codes the state (warm "lit" yellow vs. muted slate).
     function spawnLightSwitch(spec: ShapeSpec, x: number, y: number, vx: number, vy: number) {
       const body = createShapeBody(spec, x, y);
       Body.setVelocity(body, { x: vx, y: vy });
-      // Tumbles and spins like any other shape now (it used to be pinned
-      // upright via infinite inertia so "up = light, down = dark" always
-      // read correctly, but that made it look rigid/out of place next to
-      // everything else — worth it for the visual consistency).
       Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.04);
       bodies.push(body);
       specs.push(spec);
@@ -758,7 +447,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       plate.setAttribute("stroke-width", String(strokeWidth));
       g.appendChild(plate);
 
-      // Two plus-slot screws, top and bottom center.
       const screwR = hw * 0.16;
       for (const screwY of [-hh * 0.72, hh * 0.72]) {
         const screw = document.createElementNS(ns, "circle");
@@ -779,11 +467,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         g.appendChild(slot);
       }
 
-      // The toggle bat: a vertical shaft with an angled, wider head at the
-      // top (the pseudo-3D "flipped this way" look from the reference
-      // icon). Defined once with the head at the top; updateSwitchVisual
-      // flips the whole group upside down for night mode rather than
-      // redrawing it.
       const toggleGroup = document.createElementNS(ns, "g") as SVGGElement;
       const shaftHalfW = hw * 0.17;
       const headHalfW = hw * 0.4;
@@ -813,10 +496,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       updateSwitchVisual();
     }
 
-    // A little globe — toggles the site's language on click (see
-    // toggleLanguage) and shows the *current* language as a short code
-    // rendered right on the icon, the same way the switch/bulb show
-    // their own state.
     function spawnLanguageToggle(spec: ShapeSpec, x: number, y: number, vx: number, vy: number) {
       const body = createShapeBody(spec, x, y);
       Body.setVelocity(body, { x: vx, y: vy });
@@ -857,8 +536,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       equator.setAttribute("stroke-width", String(strokeWidth * 0.7));
       g.appendChild(equator);
 
-      // Same "white fill, dark outline" treatment as the page labels, so
-      // the language code reads clearly against the shape's own color.
       const textEl = document.createElementNS(ns, "text") as SVGTextElement;
       textEl.setAttribute("text-anchor", "middle");
       textEl.setAttribute("dominant-baseline", "central");
@@ -899,27 +576,10 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       }
     });
 
-    // The white "knockout" copy of the element tagged data-shape-knockout
-    // (see Hero.tsx) is knockoutCopyRef below — a second, genuinely
-    // top-level <h1> (a sibling of Hero, not nested inside it) with the
-    // exact same Tailwind classes, just white. It has to live outside
-    // Hero's own low z-index container: Hero sits *below* the shapes (see
-    // its own z-index) so the shape can visually occlude the source text,
-    // but nothing painted *inside* that same low-z box — no matter its own
-    // z-index — can ever appear in front of the shapes layer, which is a
-    // sibling positioned above it. Real Tailwind classes (not JS-measured
-    // font metrics — an earlier version tried that, and it was fragile
-    // against web-font-swap timing) means only *position* needs to be kept
-    // in sync here, which is just geometry: measured on mount, on resize,
-    // and once more when document.fonts.ready resolves (a web font
-    // finishing its swap-in can itself change the source's own natural
-    // width without firing a resize).
     const knockoutSource = document.querySelector<HTMLElement>(KNOCKOUT_SELECTOR);
     const knockoutCopy = knockoutCopyRef.current;
     let knockoutOriginX = 0;
     let knockoutOriginY = 0;
-    // One per body — kept updated in place every frame (see the tick loop
-    // and updateClipShapeElement) rather than moved via a transform.
     let knockoutClipShapeEls: (SVGCircleElement | SVGPolygonElement)[] = [];
 
     function layoutKnockoutCopy() {
@@ -948,17 +608,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       });
     }
 
-    // The dramatic reveal: the moment a labeled shape actually touches the
-    // ground (a real physics collision, not just "gravity is on now" —
-    // that fires the instant it's still mid-air near the top of its
-    // fall), its label starts its slow fade-in (see createLabelElement's
-    // transition). "The ground" means the floor or another shape it's
-    // come to rest on — shapes settle into a pile, not a neat row all
-    // touching the floor directly, so a resting shape may only ever touch
-    // its neighbors. Side/top walls and the cursor (a sensor once
-    // settled, not something you "land" on) don't count. Guarded by
-    // landedLabelIndices so the *first* touch is what triggers it, not
-    // every subsequent micro-bounce while it settles.
     function handleFloorCollision(event: Matter.IEventCollision<Matter.Engine>) {
       if (!gravityEngaged) return;
       const notGround: (Matter.Body | null)[] = [cursorBody, topWall, leftWall, rightWall];
@@ -976,49 +625,13 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     }
     Events.on(engine, "collisionStart", handleFloorCollision);
 
-    // Journey opens itself once it's down on the second page — see the
-    // FloatingShapes intro comment for why (demonstrating the click-to-open
-    // trick rather than leaving a visitor to find it). Deliberately *not*
-    // tied to the same "real ground landing" collisionStart the label
-    // reveal above uses: waiting for one single fresh contact transition
-    // turned out not to fire reliably (a body already resting against
-    // something from a previous fall can re-engage gravity without ever
-    // separating first, so no new collisionStart ever comes). Watching
-    // collisionActive instead — which fires every step for any pair that's
-    // *currently* touching, not just the instant contact begins — catches
-    // it regardless of exactly when or how contact started. Only the
-    // cursor doesn't count as "anything"; every wall and every other shape
-    // does, per "the moment it collides with anything" once it's arrived.
-    // Every pageId shape, in spawn order (see PAGE_SHAPES in ./shapes for
-    // the actual order, and for where any new page would be added) — the scroll-driven
-    // timeline below (see handleWheel/goToPageShape) steps through these
-    // one at a time, in order, regardless of where each one actually
-    // happens to be sitting on the board.
     const pageShapeIndices = specs.reduce<number[]>((acc, s, i) => {
       if (s.pageId) acc.push(i);
       return acc;
     }, []);
     const maxPageIndex = pageShapeIndices.length;
-    // 0 = the hero/landing section, nothing open; 1..maxPageIndex = which
-    // page's shape should be open. Kept in sync by both the wheel-driven
-    // timeline and any manual click (see handlePointerDown) so the two
-    // ways of navigating never disagree about where the visitor is.
     let pageIndex = 0;
-    // True for the *entire* span of any expand/shrink/swap animation (see
-    // setPanelNavigating below) — blocks another wheel tick or click from
-    // landing mid-animation, the same way `transitioning` blocks another
-    // hero<->bottom snap mid-animation. This is what actually keeps two
-    // animations from ever fighting over the same shape's body at once,
-    // which is what used to cause the panel to get stuck open (or, worse,
-    // pop back open on its own) under fast repeated scrolling/clicking.
     let panelNavigating = false;
-    // A generous safety-valve timeout, (re)armed every time
-    // setPanelNavigating(true) runs and disarmed the moment it's cleared
-    // normally — so if an animation's completion callback somehow never
-    // fires (a bug, an exception mid-animation, anything unforeseen), the
-    // lock still can't wedge the whole board unresponsive forever; it just
-    // releases on its own well after any legitimate animation would have
-    // finished.
     let panelNavigatingWatchdog: ReturnType<typeof setTimeout> | null = null;
     function setPanelNavigating(value: boolean) {
       panelNavigating = value;
@@ -1033,9 +646,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         }, PANEL_NAVIGATING_WATCHDOG_MS);
       }
     }
-    // The pending "start the open half" timer a swap schedules (see
-    // swapPanelTo) — tracked so unmounting mid-swap can cancel it instead
-    // of it firing into a torn-down world.
     let swapOpenTimer: ReturnType<typeof setTimeout> | null = null;
 
     const journeyIndex = specs.findIndex((s) => s.pageId === "journey");
@@ -1049,30 +659,16 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         if (pair.bodyA !== body && pair.bodyB !== body) continue;
         const other = pair.bodyA === body ? pair.bodyB : pair.bodyA;
         if (other === cursorBody) continue;
-        // Deferred a tick (see AUTO_EXPAND_DELAY_MS) rather than called
-        // straight from here — this callback runs *inside* Matter's own
-        // Engine.update, and beginExpand mutates the world (swaps the
-        // body), which is asking for trouble done reentrantly, mid-step.
         autoExpandTimer = setTimeout(() => {
           autoExpandTimer = null;
-          // Deliberately *not* marking journeyAutoOpened here if this
-          // guard fails (still mid hero<->bottom snap right after landing
-          // fast on the now-much-stronger gravity, or something else
-          // already navigating) — leaving it false means the very next
-          // collisionActive tick (fires every frame while still touching
-          // anything) just retries, instead of this being a one-shot
-          // attempt that can silently miss its window and never open at
-          // all, which is exactly what used to happen sometimes.
           if (gravityEngaged && !panelState && !transitioning && !panelNavigating) {
             journeyAutoOpened = true;
-            pageIndex = 1; // should already be 1 (see handleWheel) — belt and suspenders
+            pageIndex = 1;
             setPanelNavigating(true);
             const started = beginExpand(index, () => {
               setPanelNavigating(false);
             });
             if (!started) {
-              // Shouldn't happen given the guard above, but never leave
-              // the lock stuck on if it somehow does.
               setPanelNavigating(false);
               journeyAutoOpened = false;
             }
@@ -1084,13 +680,9 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     Events.on(engine, "collisionActive", handleJourneyAutoOpen);
     Events.on(engine, "collisionStart", handleJourneyAutoOpen);
 
-    // The cursor is a real physics body — heavy relative to the shapes, and
-    // manually driven to the mouse's *document* position every frame
-    // (rather than left to the engine's own integration) so it always
-    // tracks exactly, while still handing off realistic velocity to
-    // whatever it hits. It's a sensor (no physical collision response)
-    // whenever gravity is engaged, so you can actually hover/click a
-    // settled shape without the cursor shoving it away first.
+    // The cursor is a heavy body driven to the pointer each frame, so it shoves
+    // shapes with realistic velocity. It becomes a sensor once gravity settles them,
+    // so a click can land on a resting shape without knocking it away.
     const cursorBody = Bodies.circle(-9999, -9999, CURSOR_RADIUS, {
       restitution: 1,
       friction: 0,
@@ -1100,14 +692,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     });
     Composite.add(engine.world, cursorBody);
 
-    // Which mode is active normally just follows the *current* scroll
-    // position (checked every frame, see tick) — not a one-way latch,
-    // scrolling back up reverses all of it. The snap-scroll handler below
-    // briefly overrides that with an explicit value instead (see
-    // manualGravityOverride) so re-entering zero-g and the upward launch
-    // happen in the same instant, rather than gravity staying on for the
-    // first few frames of the scroll-up animation and immediately
-    // flattening the launch.
     let hoveredIndex = -1;
     let manualGravityOverride: boolean | null = null;
     function setGravityMode(enabled: boolean) {
@@ -1125,11 +709,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         elements[hoveredIndex].style.filter = "";
         hoveredIndex = -1;
       }
-      // Labels don't fade in just because gravity turned on (see the
-      // collisionStart listener below for when they actually do) — but
-      // they do need to disappear immediately on disengage, and forget
-      // that they'd already landed, so scrolling down again replays the
-      // same reveal rather than the label just being there from the start.
       if (!enabled) {
         for (let i = 0; i < labelElements.length; i++) {
           const label = labelElements[i];
@@ -1138,10 +717,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
           label.style.opacity = "0";
         }
         landedLabelIndices.clear();
-        // Scrolling back up before the auto-open beat fires (see
-        // handleJourneyAutoOpen) cancels it — it should never pop the
-        // panel open once the shape's already been launched back into
-        // zero-g, and it should replay next time it comes back down.
         journeyAutoOpened = false;
         if (autoExpandTimer) {
           clearTimeout(autoExpandTimer);
@@ -1156,9 +731,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     let lastCommandedX = -9999;
     let lastCommandedY = -9999;
     function handlePointerMove(e: PointerEvent) {
-      // First-ever move is the cursor "appearing" from off-screen — snap
-      // straight there rather than sweeping a giant one-time jump through
-      // the whole board.
       if (!hasMouse) {
         lastCommandedX = e.clientX + window.scrollX;
         lastCommandedY = e.clientY + window.scrollY;
@@ -1169,11 +741,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     }
     document.addEventListener("pointermove", handlePointerMove);
 
-    // Sends every shape flying upward with a bit of random sideways
-    // scatter — restarts the "whimsical floating" feeling the instant you
-    // scroll back up, rather than leaving them wherever gravity settled
-    // them. They bounce off the top wall and each other from there, same
-    // as freshly spawned ones.
     function launchShapesUpward() {
       for (const body of bodies) {
         const speed = LAUNCH_SPEED_MIN + Math.random() * (LAUNCH_SPEED_MAX - LAUNCH_SPEED_MIN);
@@ -1183,45 +750,24 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       }
     }
 
-    // Click-to-expand: the one shape tagged with a pageId (see ./shapes)
-    // grows in place into a big rounded panel, shoving every other shape
-    // out of the way as it does (it's a real, solid collider throughout —
-    // see animatePanelTo), then hands off to the caller to render that
-    // page's content on top. `panelState` tracks whichever shape is
-    // *currently* a panel (open, or still mid-expand) — non-null is what
-    // blocks scrolling and other-shape hover/click. It's cleared the
-    // instant a shrink *starts*, not once it finishes (see beginShrink), so
-    // that a page-to-page swap's matching expand is free to begin growing
-    // the next shape while the old one is still animating back down —
-    // see swapPanelTo/PANEL_SWAP_OPEN_DELAY_MS for why they don't start in
-    // the very same instant.
     interface PanelState {
       index: number;
       spec: ShapeSpec;
       rectEl: SVGRectElement;
-      // The shape's original footprint/position, to animate back to on close.
       originX: number;
       originY: number;
       originHw: number;
       originHh: number;
-      // Live values, updated every animation frame in either direction.
       hw: number;
       hh: number;
       x: number;
       y: number;
     }
     let panelState: PanelState | null = null;
-    // animatePanelTo can have more than one animation in flight at once now
-    // (a shrink and an expand overlapping mid-swap — see swapPanelTo), so
-    // unlike most of this file's single-animation-at-a-time state, this is
-    // a set of every currently-scheduled frame rather than one shared
-    // handle; the cleanup effect just cancels whatever's still in it.
     const activePanelAnimFrames = new Set<number>();
 
     function halfExtentsOf(spec: ShapeSpec): { hw: number; hh: number } {
       if (spec.kind === "rect") return { hw: spec.size, hh: spec.size2 ?? spec.size };
-      // Circle radius / triangle circumradius are both already a
-      // reasonable half-extent approximation for a starting rectangle.
       return { hw: spec.size, hh: spec.size };
     }
 
@@ -1231,19 +777,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       Composite.add(engine.world, next);
     }
 
-    // Drives both expand and shrink: eases the given panel state's
-    // size/position from its current live values to the given target over
-    // `durationMs` (see PANEL_OPEN_DURATION_MS/PANEL_CLOSE_DURATION_MS),
-    // scaling the real physics body every frame (so it keeps shoving other
-    // bodies out of its growing footprint) and updating the <rect>'s
-    // attributes to match — position/rotation are already handled every
-    // frame by the main tick() loop below, since bodies[index] is this
-    // same body. Takes `ps` explicitly (rather than reading the live
-    // `panelState`) so a shrink can still finish animating its own shape
-    // after `panelState` has already moved on to the next one (see
-    // beginShrink/swapPanelTo) — two of these can genuinely be running at
-    // once, each driving a different shape, hence activePanelAnimFrames
-    // being a set rather than one shared handle.
     function animatePanelTo(
       ps: PanelState,
       toHw: number,
@@ -1299,18 +832,10 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       activePanelAnimFrames.add(frame);
     }
 
-    // Returns whether it actually started — false means the caller's own
-    // `onDone` (if any) will never fire, so callers that need to release a
-    // lock (see panelNavigating) regardless of success check this rather
-    // than assuming onDone always eventually runs.
     function beginExpand(index: number, onDone?: () => void): boolean {
       if (panelState || transitioning) return false;
       const spec = specs[index];
       if (!spec.pageId) return false;
-      // A manual click beats the auto-open beat (see
-      // handleJourneyAutoOpen) — without this, closing a manually-
-      // opened panel just before that timer fires would have it pop back
-      // open on its own right after.
       if (autoExpandTimer) {
         clearTimeout(autoExpandTimer);
         autoExpandTimer = null;
@@ -1325,11 +850,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       const x = body.position.x;
       const y = body.position.y;
 
-      // Swap to a plain rectangle body seeded at the original footprint
-      // (rather than trying to smoothly morph a circle/triangle's actual
-      // vertices) so the very first frame of growth is seamless regardless
-      // of the original shape's kind, and stays a simple, predictable
-      // collider for the rest of the animation.
       const rectBody = Bodies.rectangle(x, y, hw * 2, hh * 2, { isStatic: true, restitution: 0, friction: 0 });
       replaceBodyAt(index, rectBody);
 
@@ -1342,21 +862,10 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       rectEl.setAttribute("fill", spec.color);
       rectEl.style.transition = `fill ${PANEL_OPEN_DURATION_MS}ms ease`;
       elements[index].replaceChildren(rectEl);
-      // Forces the browser to commit the fill set above *before* the
-      // transition target below changes it again — without this, a value
-      // set twice on a still-uncommitted new element can collapse into a
-      // single jump straight to the final color instead of an actual
-      // transition (the classic "new element, no visible transition"
-      // pitfall). The reflow itself is otherwise a no-op here.
+      // Force a style flush so the fill transition below starts from spec.color
+      // instead of collapsing straight to the end value on a brand-new element.
       void rectEl.getBoundingClientRect();
-      // Kicked off in the same frame the grow animation below starts, over
-      // the same duration, so the shape's own saturated color and the
-      // subtle panel-tint background it's about to become arrive together
-      // — see panelBackgroundTint's comment for why this is the exact
-      // color the real panel (App.tsx) uses too, and beginShrink for the
-      // reverse.
       rectEl.style.fill = panelBackgroundTint(spec.color);
-      // The label's job is done the instant the shape has been clicked.
       if (labelElements[index]) {
         labelElements[index]!.style.transitionDuration = `${LABEL_HIDE_MS}ms`;
         labelElements[index]!.style.opacity = "0";
@@ -1365,12 +874,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       const ps: PanelState = { index, spec, rectEl, originX: x, originY: y, originHw: hw, originHh: hh, hw, hh, x, y };
       panelState = ps;
 
-      // Grow toward the *actual* pixel size this page's real content is
-      // about to render at (see onMeasurePanel's doc comment) rather than
-      // a generic guess — that guess is still here as a fallback for the
-      // rare case there's no measurement (or a bogus one), so opening
-      // never outright fails, but every real page has real content to
-      // measure and should always take this branch in practice.
       const measured = onMeasurePanelRef.current?.(spec.pageId!);
       const targetHw =
         measured && measured.width > 0 ? measured.width / 2 : Math.min(window.innerWidth * 0.43, PANEL_MAX_WIDTH / 2);
@@ -1382,19 +885,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       const targetY = window.scrollY + window.innerHeight / 2;
 
       animatePanelTo(ps, targetHw, targetHh, targetX, targetY, PANEL_OPEN_DURATION_MS, () => {
-        // The React-rendered panel (see App.tsx's [data-panel-overlay]) is
-        // about to mount directly on top of this rect, at the same
-        // viewport-centered spot — but sized to its own content
-        // (max-h-[78vh], auto height below that), not to this rect's fixed
-        // targetHw/targetHh footprint. Short content (Contact's handful of
-        // link cards, say, next to Journey's much longer timeline)
-        // leaves this rect's own surface-and-border look poking out above
-        // or below the real panel, reading as a second, empty, badly
-        // aligned frame rather than a rendering choice. Hiding this rect
-        // the instant the real panel takes over avoids needing the two to
-        // ever match sizes at all — it still fully exists as a body (so
-        // the physics/collision footprint and the shrink-back-down
-        // animation are unaffected), it just isn't drawn.
         rectEl.style.opacity = "0";
         onOpenPanelRef.current?.(spec.pageId!, spec.color);
         onDone?.();
@@ -1402,27 +892,12 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       return true;
     }
 
-    // onDone (used by goToHero below) runs once the shrink-back-down
-    // finishes. `panelState` itself is cleared right away, *before* that
-    // animation even starts — not once it finishes — so that a page-to-
-    // page swap's matching beginExpand (see swapPanelTo) is free to start
-    // growing the next shape while this one is still animating back down,
-    // rather than having to wait its full duration out first.
     function beginShrink(onDone?: () => void) {
       const ps = panelState;
       if (!ps) return;
       panelState = null;
-      // Undoes beginExpand's opacity hide (see there) the instant the real
-      // panel content is gone, so the shrink-back-down animation below is
-      // visible again as the colored shape it actually is.
       ps.rectEl.style.opacity = "1";
       ps.rectEl.removeAttribute("stroke");
-      // Reverses beginExpand's fill transition: the rect's been sitting at
-      // the subtle panel tint the whole time it was open (that transition
-      // finished well before now), so this smoothly brings it back to its
-      // own resting color over the same span as the shrink animation below
-      // instead of snapping the instant the close starts — see beginExpand
-      // for why the reflow is needed for the transition to actually play.
       ps.rectEl.style.transition = `fill ${PANEL_CLOSE_DURATION_MS}ms ease`;
       void ps.rectEl.getBoundingClientRect();
       ps.rectEl.style.fill = ps.spec.color;
@@ -1432,11 +907,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         const restored = createShapeBody(ps.spec, ps.x, ps.y);
         replaceBodyAt(ps.index, restored);
         elements[ps.index].replaceChildren(createShapeElement(ps.spec));
-        // Only show the label again if we're still actually settled on
-        // the bottom page — closing a panel can now also be the first
-        // half of heading all the way back to the hero (see goToHero),
-        // and a label has no business being visible there: every label
-        // must be hidden on the landing page, no exceptions.
         if (gravityEngaged && labelElements[ps.index]) {
           labelElements[ps.index]!.style.transitionDuration = `${LABEL_HIDE_MS}ms`;
           labelElements[ps.index]!.style.opacity = "1";
@@ -1445,21 +915,7 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       });
     }
 
-    // Swaps straight from whatever's currently open (if anything) to
-    // `shapeIndex`'s page — used by both a click on a different pageId
-    // shape and a page-to-page wheel step (see goToPageShape). The close
-    // and open overlap rather than running one after the other: the close
-    // starts immediately, and the open follows after a short, deliberate
-    // beat (PANEL_SWAP_OPEN_DELAY_MS) rather than in the very same instant
-    // — see its comment for why.
     function swapPanelTo(shapeIndex: number) {
-      // Held for the *entire* swap, close through open — not just the
-      // close half — so a scroll or click landing anywhere in between
-      // can't start a second expand/shrink on a shape whose own animation
-      // (still running independently, see animatePanelTo) hasn't finished
-      // yet. Two animations fighting over the same body's size/position
-      // every frame is what actually produced the "popup stays stuck"
-      // reports, not the overlap itself.
       setPanelNavigating(true);
       if (panelState) {
         beginShrink();
@@ -1479,19 +935,10 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     }
 
     function handlePointerDown(e: PointerEvent) {
-      // panelNavigating covers the whole close-then-open window of a swap
-      // (see swapPanelTo) — panelState alone isn't enough here, since it's
-      // cleared the instant the close half starts, well before the swap
-      // actually finishes (see beginShrink).
       if (transitioning || panelNavigating) return;
       if (panelState) {
         const target = e.target as Element | null;
         if (target?.closest("[data-panel-overlay]")) return; // a click inside the content itself
-        // A click that lands on a *different* pageId shape (the open
-        // panel's own body has been shoved elsewhere/shrunk to make room,
-        // so plenty of the board is still clickable around it) swaps
-        // straight to that one instead of requiring a separate close-then-
-        // reopen — see swapPanelTo.
         const openIndex = panelState.index;
         const docX = e.clientX + window.scrollX;
         const docY = e.clientY + window.scrollY;
@@ -1499,18 +946,10 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         const hitIndex = hits.length > 0 ? bodies.indexOf(hits[0]) : -1;
         const hitSpec = hitIndex >= 0 ? specs[hitIndex] : null;
         if (hitSpec?.pageId && hitIndex !== openIndex) {
-          // Keeps the wheel-driven timeline (see handleWheel) in step with
-          // wherever a manual click just took the visitor, so scrolling
-          // afterward continues on from *here* rather than from wherever
-          // it last was.
           const nav = pageShapeIndices.indexOf(hitIndex) + 1;
           if (nav > 0) pageIndex = nav;
           swapPanelTo(hitIndex);
         } else {
-          // Held for the close's own duration too — see swapPanelTo's
-          // comment for why any expand/shrink at all needs this, not just
-          // swaps: clicking the same still-animating shape again before it
-          // settles would otherwise fight its own in-flight animation.
           setPanelNavigating(true);
           beginShrink(() => {
             setPanelNavigating(false);
@@ -1541,13 +980,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     }
     document.addEventListener("pointerdown", handlePointerDown);
 
-    // Snap-scroll: the page is only ever fully docked at the top (zero-g
-    // hero) or fully at the bottom (gravity-settled) section — one wheel
-    // gesture animates the whole way there instead of requiring continuous
-    // scrolling. `transitioning` locks out further wheel input (including
-    // a trackpad's trailing inertial events, via SNAP_COOLDOWN_MS after
-    // landing) so one gesture can't double-trigger or get interrupted
-    // partway.
     let atTop = window.scrollY < window.innerHeight / 2;
     let transitioning = false;
     let scrollAnimFrame: number | null = null;
@@ -1575,12 +1007,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       scrollAnimFrame = requestAnimationFrame(step);
     }
 
-    // Opens the `nav`th page (1-based — nav 1 is pageShapeIndices[0], and
-    // so on), closing whatever's currently open first if anything is —
-    // this is what turns a wheel tick into "close the current page, open
-    // the next/previous one" instead of requiring a separate click. Used
-    // for every page-to-page step; the hero<->page-1 step is handled
-    // separately in handleWheel since that one also has to scroll.
     function goToPageShape(nav: number) {
       const shapeIndex = pageShapeIndices[nav - 1];
       if (shapeIndex === undefined) return;
@@ -1588,10 +1014,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       swapPanelTo(shapeIndex);
     }
 
-    // The hero end of the timeline: closes whatever page is open (if any),
-    // scrolls back up, and relaunches the shapes upward, all together —
-    // same as the original scroll-up-from-the-bottom behavior, just also
-    // reachable from a couple of pages deep instead of only the first one.
     function goToHero() {
       pageIndex = 0;
       atTop = true;
@@ -1602,12 +1024,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
           setPanelNavigating(false);
         });
       } else {
-        // Belt and suspenders: beginShrink above already tells the caller
-        // to close its panel content the instant it starts (see
-        // onClosePanelRef there), but if panelState and the caller's own
-        // open/closed state ever disagree for any reason, the landing
-        // page must never show a panel regardless — force it closed here
-        // too rather than trusting that they're in sync.
         onClosePanelRef.current?.();
       }
       launchShapesUpward();
@@ -1617,29 +1033,11 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
     }
 
     function handleWheel(e: WheelEvent) {
-      // A wheel gesture over the open panel's own content (e.g. scrolling
-      // through a long Journey/Artworks list) should behave like any
-      // other scrollable element on the page, not get hijacked into a
-      // page-to-page timeline step — same exclusion handlePointerDown
-      // already uses for clicks landing inside the panel.
       const panelEl = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-panel-overlay]");
       if (panelEl) {
-        // Scroll the panel's content ourselves instead of letting the
-        // browser do it: once that content is scrolled to the edge a
-        // gesture is heading past, a native scroll has nowhere left to go
-        // *inside* this element for the leftover delta, and the browser's
-        // own overscroll-chaining would hand it straight to the outer
-        // page — silently moving window.scrollY (and desyncing it from
-        // pageIndex/panelState, which this whole wheel-driven timeline
-        // depends on) without this handler ever seeing it happen.
-        // `overscroll-behavior: contain` on the panel (see App.tsx) is
-        // meant to stop exactly this and normally would, but a single
-        // large wheel tick can still cross the boundary mid-event faster
-        // than the browser's own containment catches it (observed in
-        // testing as a residual few dozen pixels of drift even with that
-        // CSS in place) — always preventing the browser's default here and
-        // clamping the scroll manually removes any dependency on that
-        // being watertight in every engine.
+        // Scroll the panel ourselves: native scrolling would chain the leftover
+        // delta to the page once the panel hits an edge, moving window.scrollY
+        // without this handler seeing it.
         e.preventDefault();
         const max = panelEl.scrollHeight - panelEl.clientHeight;
         panelEl.scrollTop = Math.min(max, Math.max(0, panelEl.scrollTop + e.deltaY));
@@ -1649,16 +1047,10 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       if (transitioning || panelNavigating || Math.abs(e.deltaY) < WHEEL_DEADZONE) return;
       if (e.deltaY > 0) {
         if (atTop) {
-          // hero -> page 1: Journey opens itself once it actually
-          // lands (see handleJourneyAutoOpen), not from here directly.
           atTop = false;
           pageIndex = 1;
           animateScrollTo(window.innerHeight);
         } else if (!panelState) {
-          // Nothing open right now — either the current page's shape is
-          // still mid-fall (pageIndex was already set heading into the
-          // bottom section, above) or a panel was closed manually. Either
-          // way, make sure *that* one opens rather than skipping past it.
           goToPageShape(Math.max(1, pageIndex));
         } else if (pageIndex < maxPageIndex) {
           goToPageShape(pageIndex + 1);
@@ -1680,22 +1072,13 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       updateFloor();
 
       if (hasMouse) {
-        // Read scroll position fresh each frame — the document point under
-        // the cursor changes when the page scrolls even without a new
-        // pointermove event.
         const docMouseX = lastClientX + window.scrollX;
         const docMouseY = lastClientY + window.scrollY;
 
-        // Sub-step the cursor's movement so a large jump between two
-        // updates (a fast flick, or scrolling) can't tunnel straight
-        // through a shape without the discrete collision check ever seeing
-        // an overlap — each step advances the cursor no further than its
-        // own radius. Each substep gets a proportional slice of the
-        // frame's timestep, so overall simulation speed doesn't change
-        // with the step count.
         const dx = docMouseX - lastCommandedX;
         const dy = docMouseY - lastCommandedY;
         const dist = Math.hypot(dx, dy);
+        // Sub-step the cursor so a fast flick can't tunnel through a shape between frames.
         const steps = Math.min(20, Math.max(1, Math.ceil(dist / CURSOR_RADIUS)));
         const stepDelta = FRAME_MS / steps;
         for (let s = 1; s <= steps; s++) {
@@ -1707,11 +1090,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
         lastCommandedX = docMouseX;
         lastCommandedY = docMouseY;
 
-        // Hover feedback (a stand-in for "clickable" — see the intro
-        // comment): only once settled, only the big `interactive` shapes
-        // respond, and not while a panel is already open (its body is
-        // technically still hit-testable, but it's a UI panel now, not a
-        // shape to darken).
         if (gravityEngaged && !panelState) {
           const hits = Query.point(bodies, { x: docMouseX, y: docMouseY });
           const hitIndex = hits.length > 0 ? bodies.indexOf(hits[0]) : -1;
@@ -1721,10 +1099,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
             if (newIndex >= 0) elements[newIndex].style.filter = HOVER_FILTER;
             hoveredIndex = newIndex;
           }
-          // The SVG itself is pointer-events-none (the cursor is a real
-          // physics body, not a native hover target), so the *visible*
-          // system cursor has to be set on something that actually is
-          // hit-testable — the page body underneath it all.
           document.body.style.cursor = hitIndex >= 0 && isClickableSpec(specs[hitIndex]) ? "pointer" : "";
         } else if (document.body.style.cursor === "pointer") {
           document.body.style.cursor = "";
@@ -1736,8 +1110,7 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
         const transform = `translate(${b.position.x.toFixed(2)} ${b.position.y.toFixed(2)}) rotate(${(b.angle * (180 / Math.PI)).toFixed(2)})`;
-        // Position-only, no rotation — a label should stay upright and
-        // legible even if the shape it's riding on settles at an angle.
+        // Position only, no rotation, so labels stay upright.
         labelElements[i]?.setAttribute("transform", `translate(${b.position.x.toFixed(2)} ${b.position.y.toFixed(2)})`);
         elements[i].setAttribute("transform", transform);
         if (knockoutClipShapeEls[i]) {
@@ -1787,12 +1160,6 @@ export function FloatingShapes({ onOpenPanel, onClosePanel, onToggleLanguage, on
   return (
     <>
       <svg ref={svgRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 w-full" />
-      {/* The white knockout copy of Hero's name (see the setup effect
-          above) — same Tailwind classes as the real one, just white, and a
-          genuine top-level sibling here (not nested in Hero, which sits
-          *below* the shapes) so it can actually paint above them. Position
-          is set by the effect (layoutKnockoutCopy); the clip-path starts
-          empty so nothing shows before that JS attaches. */}
       <h1
         ref={knockoutCopyRef}
         aria-hidden

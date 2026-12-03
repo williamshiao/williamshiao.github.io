@@ -1,9 +1,5 @@
 import type { Localized } from "../i18n/localized";
 
-// Personal/academic projects, from the software engineering CV plus the
-// ornithopter (which only appears on the other CV variants). Links are the
-// exact ones on those CVs; the YouTube ones were checked to resolve to
-// videos on the owner's own channel.
 export type ProjectGroup = "engineering" | "games";
 
 export type ProjectLinkKind = "video" | "play" | "page";
@@ -13,7 +9,6 @@ export interface Project {
   group: ProjectGroup;
   title: Localized;
   period: Localized;
-  /** Tech/tools, shown as small chips. */
   tags: string[];
   summary: Localized;
   link?: { url: string; kind: ProjectLinkKind };

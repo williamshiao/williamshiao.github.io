@@ -1,9 +1,6 @@
 import { useLanguage } from "../../context/LanguageContext";
 import { journey } from "../../data/journey";
 
-// One vertical timeline for both work and study, newest first — a filled
-// dot marks a job, a hollow one a school, so the two read as parts of the
-// same path without needing separate Experience/Education headings.
 export function Journey() {
   const { lang, t } = useLanguage();
   return (
