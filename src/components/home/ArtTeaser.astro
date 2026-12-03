@@ -14,14 +14,14 @@ const s = t(lang);
 const featured = FEATURED_ART_IDS.map((id) => artworks.find((a) => a.id === id)).filter((a) => a !== undefined);
 ---
 
-<section id="art" aria-labelledby="art-teaser-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
+<section id="art" aria-labelledby="art-teaser-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
   <SectionHeading id="art-teaser-title" destination="art">
     {s.artTitle}
   </SectionHeading>
-  <p class="mt-3 max-w-[65ch] text-base text-ink-soft">{s.artIntro}</p>
-  <ul class="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3">
+  <p class="mt-4 max-w-prose text-base text-ink-soft">{s.artIntro}</p>
+  <ul class="mt-8 grid-layout">
     {featured.map((artwork) => (
-      <li>
+      <li class="col-span-2 sm:col-span-4">
         <ArtCard artwork={artwork} lang={lang} />
       </li>
     ))}

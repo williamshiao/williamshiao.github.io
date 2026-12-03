@@ -13,7 +13,7 @@ const { lang } = Astro.props;
 const s = t(lang);
 ---
 
-<section id="about" aria-labelledby="about-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
+<section id="about" aria-labelledby="about-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
   <SectionHeading id="about-title" destination="about">
     {s.aboutTitle}
   </SectionHeading>
@@ -25,7 +25,7 @@ const s = t(lang);
       sizes="160px"
       class="h-40 w-40 shrink-0 rounded-3xl object-cover"
     />
-    <div class="max-w-[65ch] space-y-4">
+    <div class="max-w-prose space-y-4">
       {s.aboutBody.map((sentence) => (
         <p class="text-lg text-ink-soft">{sentence}</p>
       ))}

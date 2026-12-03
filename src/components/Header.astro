@@ -29,7 +29,7 @@ const linkClass =
 ---
 
 <header class="border-b border-line bg-canvas">
-  <nav aria-label={s.navLabel} class="mx-auto flex max-w-[75rem] flex-wrap items-center gap-x-2 px-4 py-2 sm:px-6">
+  <nav aria-label={s.navLabel} class="mx-auto flex max-w-content flex-wrap items-center gap-x-2 px-4 py-2 sm:px-6">
     <a
       href={localizePath(lang, "/")}
       aria-current={path === "/" ? "page" : undefined}
@@ -45,7 +45,7 @@ const linkClass =
       data-menu-button
       aria-expanded="false"
       aria-controls="nav-links"
-      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 font-medium text-ink sm:hidden"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-4 font-medium text-ink sm:hidden"
     >
       {s.navMenu}
     </button>
