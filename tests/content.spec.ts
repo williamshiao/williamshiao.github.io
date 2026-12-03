@@ -26,3 +26,20 @@ test("resume PDF exists", async ({ request }) => {
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("pdf");
 });
+
+test("journey: no Staples, at most two bullets per entry (P2.3)", async ({ page }) => {
+  await page.goto("/about/");
+  await expect(page.getByText("Staples")).toHaveCount(0);
+  await expect(page.getByText("TMNT: Mutant Mayhem", { exact: false })).toBeVisible();
+  const counts = await page
+    .locator("main ol > li")
+    .evaluateAll((items) => items.map((li) => li.querySelectorAll(":scope > ul.list-disc > li").length));
+  expect(Math.max(...counts)).toBeLessThanOrEqual(2);
+});
+
+test("about section shows the headshot with alt text", async ({ page }) => {
+  await page.goto("/");
+  const img = page.locator("#about img");
+  await expect(img).toHaveAttribute("alt", /William Shiao/);
+  await expect(img).toBeVisible();
+});

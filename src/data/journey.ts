@@ -7,9 +7,11 @@ export interface JourneyEntry {
   kind: JourneyKind;
   title: Localized;
   org: string;
+  /** Omitted when the org's own name already says where it is. */
   location?: string;
   period: Localized;
   note?: Localized;
+  /** At most two, outcome first. */
   highlights?: Localized[];
   tags?: string[];
 }
@@ -36,6 +38,13 @@ export const journey: JourneyEntry[] = [
     org: "École de technologie supérieure (ÉTS)",
     location: "Montréal",
     period: { en: "Graduated March 2025", fr: "Diplômé en mars 2025" },
+    highlights: [
+      {
+        en: "Built full-stack apps for startup clients in TypeScript, with authentication, NoSQL databases, Docker and Kubernetes (client names withheld under NDA).",
+        fr: "Développement d'applications complètes pour des clients en démarrage, en TypeScript, avec authentification, bases de données NoSQL, Docker et Kubernetes (noms des clients confidentiels).",
+      },
+    ],
+    tags: ["TypeScript", "NoSQL", "Docker", "Kubernetes"],
   },
   {
     id: "frima-devops",
@@ -47,12 +56,12 @@ export const journey: JourneyEntry[] = [
     note: { en: "Internship", fr: "Stage" },
     highlights: [
       {
-        en: "Designed, automated and optimized CI/CD pipelines, improving compilation and deployment across mobile, console and PC for the delivery and publishing of AAA video games.",
-        fr: "Conception, automatisation et optimisation de pipelines CI/CD, améliorant la compilation et le déploiement sur mobile, console et PC pour la livraison et la publication de jeux vidéo AAA.",
+        en: "Built 2 internal pipeline tools in Python and refactored 40+ smoke and integration tests.",
+        fr: "Création de 2 outils de pipeline internes en Python et refonte de plus de 40 tests de fumée et d'intégration.",
       },
       {
-        en: "Developed internal automation tools (CLI utilities, testing scripts, UX) with Python.",
-        fr: "Développement d'outils d'automatisation internes (utilitaires en ligne de commande, scripts de test, UX) avec Python.",
+        en: "Automated and sped up the CI/CD pipelines that build and publish AAA games on mobile, console and PC.",
+        fr: "Automatisation et accélération des pipelines CI/CD qui compilent et publient des jeux AAA sur mobile, console et PC.",
       },
     ],
     tags: ["CI/CD", "Python"],
@@ -67,15 +76,15 @@ export const journey: JourneyEntry[] = [
     note: { en: "Internship", fr: "Stage" },
     highlights: [
       {
-        en: "Built and maintained pipeline tools and plugins in Python and C++ to support VFX and animation workflows.",
-        fr: "Création et maintenance d'outils et de plugiciels de pipeline en Python et C++ pour soutenir les flux de travail VFX et d'animation.",
+        en: "Credited on TMNT: Mutant Mayhem, The Fall Guy and Gen V.",
+        fr: "Crédité au générique de TMNT: Mutant Mayhem, The Fall Guy et Gen V.",
       },
       {
-        en: "Troubleshot and resolved technical issues across major applications including Unreal Engine, Maya, Nuke, Mari, Houdini, and Gaffer.",
-        fr: "Diagnostic et résolution de problèmes techniques dans de grandes applications dont Unreal Engine, Maya, Nuke, Mari, Houdini et Gaffer.",
+        en: "Built pipeline tools and plugins in Python and C++ for VFX and animation teams working in Maya, Houdini, Nuke, Mari, Gaffer and Unreal Engine.",
+        fr: "Création d'outils et de plugiciels de pipeline en Python et C++ pour les équipes VFX et d'animation qui travaillent dans Maya, Houdini, Nuke, Mari, Gaffer et Unreal Engine.",
       },
     ],
-    tags: ["Python", "C++", "Maya", "Houdini", "Unreal Engine", "Nuke", "Mari", "Gaffer"],
+    tags: ["Python", "C++", "Maya", "Houdini", "Nuke", "Unreal Engine"],
   },
   {
     id: "equisoft-testing",
@@ -87,12 +96,8 @@ export const journey: JourneyEntry[] = [
     note: { en: "Internship", fr: "Stage" },
     highlights: [
       {
-        en: "Developed and maintained automated regression tests in C#, improving test coverage and reducing manual QA workload.",
-        fr: "Développement et maintenance de tests de régression automatisés en C#, améliorant la couverture de tests et réduisant la charge de QA manuelle.",
-      },
-      {
-        en: "Analyzed test results and collaborated with QA specialists in Agile/SCRUM teams.",
-        fr: "Analyse des résultats de tests et collaboration avec des spécialistes en assurance qualité dans des équipes Agile/SCRUM.",
+        en: "Wrote and maintained automated regression tests in C#, raising test coverage and cutting manual QA work in an Agile/SCRUM team.",
+        fr: "Écriture et maintenance de tests de régression automatisés en C#, ce qui a augmenté la couverture de tests et réduit le travail d'assurance qualité manuel dans une équipe Agile/SCRUM.",
       },
     ],
     tags: ["C#", "Selenium", "JUnit", "JIRA"],
@@ -107,13 +112,5 @@ export const journey: JourneyEntry[] = [
     org: "Collège de Bois-de-Boulogne",
     location: "Montréal",
     period: { en: "2018", fr: "2018" },
-  },
-  {
-    id: "staples",
-    kind: "work",
-    title: { en: "Cashier & Floor Clerk", fr: "Caissier et commis de plancher" },
-    org: "Staples",
-    location: "Montréal",
-    period: { en: "Summers 2016 & 2017", fr: "Étés 2016 et 2017" },
   },
 ];

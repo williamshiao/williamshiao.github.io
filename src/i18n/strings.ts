@@ -27,8 +27,6 @@ const en = {
   heroAvailability: "Available now for roles in and around Greater Montréal.",
   heroSeeWork: "See my work",
   heroResume: "Resume (PDF)",
-  heroBio:
-    "A software engineering graduate currently studying usability and UX at Polytechnique Montréal, building things that are both technically solid and genuinely pleasant to use.",
 
   workTitle: "Selected work",
   workReadCaseStudy: "Read the case study",
@@ -50,6 +48,12 @@ const en = {
 
   aboutTitle: "About",
   aboutTimelineLink: "See my full journey",
+  aboutBody: [
+    "I'm a software engineer in Montréal, now studying usability and user experience at Polytechnique Montréal after a software engineering degree at ÉTS.",
+    "I've built CI/CD pipelines for AAA games at Frima Studio, VFX pipeline tools at Cinesite, and test automation at Equisoft.",
+    "Outside of work I draw and animate, and I climb competitively.",
+  ],
+  aboutPhotoAlt: "William Shiao, smiling, in round glasses and a blue jacket.",
   journeyTitle: "My journey",
   journeyIntro: "Software engineering, film and game pipelines, and now usability and UX. The path so far.",
 
@@ -95,8 +99,6 @@ const fr: Strings = {
   heroAvailability: "Disponible dès maintenant pour un poste dans le Grand Montréal et les environs.",
   heroSeeWork: "Voir mes projets",
   heroResume: "CV (PDF, en anglais)",
-  heroBio:
-    "Diplômé en génie logiciel, actuellement aux études en utilisabilité et en expérience utilisateur à Polytechnique Montréal. Je conçois des projets à la fois techniquement solides et agréables à utiliser.",
 
   workTitle: "Projets choisis",
   workReadCaseStudy: "Lire l'étude de cas",
@@ -118,6 +120,12 @@ const fr: Strings = {
 
   aboutTitle: "À propos",
   aboutTimelineLink: "Voir tout mon parcours",
+  aboutBody: [
+    "Je suis ingénieur logiciel à Montréal et j'étudie maintenant l'utilisabilité et l'expérience utilisateur à Polytechnique Montréal, après un baccalauréat en génie logiciel à l'ÉTS.",
+    "J'ai conçu des pipelines CI/CD pour des jeux AAA chez Frima Studio, des outils de pipeline VFX chez Cinesite et de l'automatisation de tests chez Equisoft.",
+    "En dehors du travail, je dessine, je fais de l'animation et je pratique l'escalade de compétition.",
+  ],
+  aboutPhotoAlt: "William Shiao, souriant, avec des lunettes rondes et un manteau bleu.",
   journeyTitle: "Mon parcours",
   journeyIntro:
     "Génie logiciel, pipelines de cinéma et de jeux vidéo, et maintenant utilisabilité et UX. Mon parcours jusqu'ici.",

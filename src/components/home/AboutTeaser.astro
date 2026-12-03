@@ -1,6 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import SectionHeading from "../SectionHeading.astro";
-import Todo from "../Todo.astro";
+import headshot from "../../assets/headshot.jpg";
 import { t, type Lang } from "../../i18n/strings";
 import { localizePath } from "../../i18n/paths";
 
@@ -14,14 +15,24 @@ const s = t(lang);
 
 <section id="about" aria-labelledby="about-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
   <SectionHeading id="about-title">{s.aboutTitle}</SectionHeading>
-  <div class="mt-6 max-w-[65ch] space-y-4">
-    <p class="text-lg text-ink-soft">{s.heroBio}</p>
-    <Todo text="TODO(WILLIAM): three-sentence about text and an optional headshot (brief P2.1, P2.3)." />
-    <a
-      href={localizePath(lang, "/about")}
-      class="inline-flex min-h-11 items-center text-base font-medium text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
-    >
-      {s.aboutTimelineLink}
-    </a>
+  <div class="mt-8 flex flex-col gap-8 sm:flex-row sm:items-start">
+    <Image
+      src={headshot}
+      alt={s.aboutPhotoAlt}
+      widths={[160, 320, 480]}
+      sizes="160px"
+      class="h-40 w-40 shrink-0 rounded-3xl object-cover"
+    />
+    <div class="max-w-[65ch] space-y-4">
+      {s.aboutBody.map((sentence) => (
+        <p class="text-lg text-ink-soft">{sentence}</p>
+      ))}
+      <a
+        href={localizePath(lang, "/about")}
+        class="inline-flex min-h-11 items-center text-base font-medium text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
+      >
+        {s.aboutTimelineLink}
+      </a>
+    </div>
   </div>
 </section>
