@@ -617,7 +617,7 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
         ref={knockoutRef}
         aria-hidden="true"
         style={{ clipPath: "circle(0px at 0px 0px)" }}
-        className="pointer-events-none absolute z-[25] text-center font-display text-7xl font-semibold tracking-tight text-balance text-white sm:text-8xl lg:text-9xl"
+        className="pointer-events-none absolute z-[25] text-center font-display text-6xl font-semibold tracking-tight text-balance text-white sm:text-8xl lg:text-9xl"
       >
         William Shiao
       </div>

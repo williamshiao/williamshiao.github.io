@@ -1,7 +1,7 @@
 ---
 import HeroPhysics from "../physics/HeroPhysics";
 import { t, type Lang } from "../../i18n/strings";
-import { localizePath } from "../../i18n/paths";
+import { localizePath, RESUME_LANG, RESUME_PATH } from "../../i18n/paths";
 
 interface Props {
   lang: Lang;
@@ -35,15 +35,31 @@ const pages = {
   ></div>
 
   <div class="relative z-10 flex w-full flex-col items-center">
-    <p class="font-pixel text-xs tracking-widest text-accent-text uppercase sm:text-sm">{s.heroTagline}</p>
+    <p class="font-pixel text-xs tracking-widest text-accent-text uppercase sm:text-sm">{s.heroRole}</p>
     <h1
       id="hero-title"
       data-shape-knockout
-      class="mt-6 text-center font-display text-7xl font-semibold tracking-tight text-balance text-ink sm:text-8xl lg:text-9xl"
+      class="mt-5 text-center font-display text-6xl font-semibold tracking-tight text-balance text-ink sm:text-8xl lg:text-9xl"
     >
       William Shiao
     </h1>
-    <p class="mx-auto mt-8 max-w-xl text-lg text-balance text-ink-soft sm:text-xl">{s.heroBio}</p>
+    <p class="mx-auto mt-6 max-w-xl text-lg text-balance text-ink sm:text-xl">{s.heroValue}</p>
+    <p class="mt-3 text-base text-ink-soft">{s.heroAvailability}</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a
+        href="#work"
+        class="inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-medium text-on-accent hover:bg-accent-text"
+      >
+        {s.heroSeeWork}
+      </a>
+      <a
+        href={RESUME_PATH[lang]}
+        hreflang={RESUME_LANG === lang ? undefined : RESUME_LANG}
+        class="inline-flex min-h-11 items-center rounded-full border border-ink-soft bg-surface px-6 font-medium text-ink hover:border-accent"
+      >
+        {s.heroResume}
+      </a>
+    </div>
   </div>
 
   <HeroPhysics

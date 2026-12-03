@@ -22,7 +22,11 @@ const en = {
   languageShort: "FR",
   pauseMotion: "Pause motion",
 
-  heroTagline: "Software Engineer · Aspiring UI/UX Engineer",
+  heroRole: "Software Engineer · UX Designer",
+  heroValue: "I build tools and interfaces people enjoy using, from VFX pipelines to mobile apps.",
+  heroAvailability: "Available now for roles in and around Greater Montréal.",
+  heroSeeWork: "See my work",
+  heroResume: "Resume (PDF)",
   heroBio:
     "A software engineering graduate currently studying usability and UX at Polytechnique Montréal, building things that are both technically solid and genuinely pleasant to use.",
 
@@ -85,7 +89,12 @@ const fr: Strings = {
   languageShort: "EN",
   pauseMotion: "Mettre l'animation en pause",
 
-  heroTagline: "Ingénieur logiciel · Aspirant ingénieur UI/UX",
+  heroRole: "Ingénieur logiciel · Designer UX",
+  heroValue:
+    "Je conçois des outils et des interfaces agréables à utiliser, des pipelines VFX aux applications mobiles.",
+  heroAvailability: "Disponible dès maintenant pour un poste dans le Grand Montréal et les environs.",
+  heroSeeWork: "Voir mes projets",
+  heroResume: "CV (PDF, en anglais)",
   heroBio:
     "Diplômé en génie logiciel, actuellement aux études en utilisabilité et en expérience utilisateur à Polytechnique Montréal. Je conçois des projets à la fois techniquement solides et agréables à utiliser.",
 

@@ -20,6 +20,7 @@
      still clears 4.5:1 on the canvas. */
   --color-accent: #c026d3;
   --color-accent-text: #a21caf;
+  --color-on-accent: #ffffff;
 
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.4;
@@ -44,6 +45,7 @@
 
   --color-accent: #f0abfc;
   --color-accent-text: #f0abfc;
+  --color-on-accent: #16131f;
 
   color-scheme: dark;
 }
