@@ -166,7 +166,7 @@ export function makeLanguageToggleShape(scale: number): ShapeSpec {
     id: "language-toggle",
     kind: "language-toggle",
     color: "var(--color-surface)",
-    size: 24 * scale,
+    size: Math.max(20, 24 * scale), // big enough for its 14 px code
     interactive: true,
     hasClickAction: true,
     sizeTier: "small",

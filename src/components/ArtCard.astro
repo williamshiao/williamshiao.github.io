@@ -21,7 +21,7 @@ const { artwork, lang } = Astro.props;
     />
   </span>
   <span class="mt-2 block text-base font-medium text-ink group-hover:underline">{artwork.title}</span>
-  <span class="block text-meta text-ink-soft">
+  <span class="block text-sm text-ink-soft">
     {artwork.year}
     {artwork.fanArt && <span> · {artwork.fanArt[lang]}</span>}
   </span>

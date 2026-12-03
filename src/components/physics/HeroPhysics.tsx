@@ -26,6 +26,12 @@ const SETTLE_STEPS = 120;
 const FRAME_MS = 1000 / 60;
 const HOVER_FILTER = "brightness(0.72)";
 
+// SVG text sizes come from the site's type scale (global.css), like HTML text.
+const SVG_TYPE_SCALE = [14, 16, 18, 20];
+function snapToTypeScale(px: number): number {
+  return SVG_TYPE_SCALE.reduce((best, step) => (Math.abs(step - px) < Math.abs(best - px) ? step : best));
+}
+
 function regularPolygonVertices(sides: number, radius: number, rotationOffset = -Math.PI / 2) {
   const verts: Matter.Vector[] = [];
   for (let i = 0; i < sides; i++) {
@@ -187,7 +193,7 @@ function createLanguageGlobe(spec: ShapeSpec, code: string) {
   text.setAttribute("dominant-baseline", "central");
   text.setAttribute("font-family", "var(--font-display)");
   text.setAttribute("font-weight", "700");
-  text.setAttribute("font-size", String(r * 0.42));
+  text.setAttribute("font-size", "14");
   text.style.setProperty("fill", line);
   text.textContent = code;
   g.appendChild(text);
@@ -201,7 +207,7 @@ function createLabelElement(text: string, size: number): SVGGElement {
   el.setAttribute("dominant-baseline", "central");
   el.setAttribute("font-family", "var(--font-display)");
   el.setAttribute("font-weight", "600");
-  el.setAttribute("font-size", String(Math.max(13, size * 0.2)));
+  el.setAttribute("font-size", String(snapToTypeScale(size * 0.2)));
   el.style.setProperty("fill", "var(--color-ink)");
   el.textContent = text;
   g.appendChild(el);
@@ -610,7 +616,7 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
         ref={knockoutRef}
         aria-hidden="true"
         style={{ clipPath: "circle(0px at 0px 0px)" }}
-        className="pointer-events-none absolute z-[25] text-center font-display text-6xl font-semibold tracking-tight text-balance text-ink sm:text-8xl lg:text-9xl"
+        className="pointer-events-none absolute z-[25] text-center font-display text-hero font-semibold tracking-tight text-balance text-ink"
       >
         William Shiao
       </div>
@@ -619,7 +625,7 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
           type="button"
           aria-pressed={paused}
           onClick={togglePaused}
-          className="absolute right-4 bottom-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-meta font-medium text-ink shadow-sm sm:min-h-9"
+          className="absolute right-4 bottom-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink shadow-sm sm:min-h-9"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
             {paused ? <path d="M8 5v14l11-7z" /> : <path d="M7 5h4v14H7zM13 5h4v14h-4z" />}

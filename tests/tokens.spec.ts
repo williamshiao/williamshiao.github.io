@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { ROUTES } from "./routes";
 
 const TOKEN_FILE = join("src", "styles", "global.css");
 const COLOR_LITERAL =
@@ -23,4 +24,39 @@ test("no color literals outside the token file (P3.1)", () => {
         .flatMap((line, i) => (line.match(COLOR_LITERAL) ? [`${file}:${i + 1}: ${line.trim()}`] : [])),
     );
   expect(offenders).toEqual([]);
+});
+
+const TYPE_SCALE = ["14px", "16px", "18px", "20px", "24px", "32px", "48px"];
+
+test.describe("type scale and families (P3.2)", () => {
+  for (const route of ROUTES) {
+    test(route, async ({ page }) => {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      if (route === "/" || route === "/fr/") {
+        await page.locator("[data-hero] svg text").first().waitFor({ state: "attached" });
+      }
+      const found = await page.evaluate(() => {
+        const heroName = new Set(
+          [...document.querySelectorAll("#hero-title, [data-hero] [aria-hidden='true']")].flatMap((el) => [
+            el,
+            ...el.querySelectorAll("*"),
+          ]),
+        );
+        const visible = [...document.querySelectorAll("body *")].filter(
+          (el) => !heroName.has(el) && (el as HTMLElement).innerText !== "" && el.getClientRects().length > 0,
+        );
+        const textNodes = [...document.querySelectorAll("body svg text")];
+        return [...visible, ...textNodes].map((el) => {
+          const style = getComputedStyle(el);
+          return { size: style.fontSize, family: style.fontFamily.split(",")[0].replace(/"/g, "").trim() };
+        });
+      });
+      const offScale = [...new Set(found.map((f) => f.size))].filter((size) => !TYPE_SCALE.includes(size));
+      expect(offScale).toEqual([]);
+      const families = [...new Set(found.map((f) => f.family))].filter((f) => !["Inter", "Space Grotesk"].includes(f));
+      // The Todo placeholder is the only monospace text, and it goes away with its content.
+      expect(families.filter((f) => f !== "ui-monospace")).toEqual([]);
+    });
+  }
 });

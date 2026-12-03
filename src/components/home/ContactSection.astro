@@ -69,7 +69,7 @@ const facts = [
       >
         {s.contactCopy}
       </button>
-      <span role="status" data-copy-status data-copied={s.contactCopied} class="text-meta text-ink-soft"></span>
+      <span role="status" data-copy-status data-copied={s.contactCopied} class="text-sm text-ink-soft"></span>
     </div>
   </div>
   <ul class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -117,7 +117,7 @@ const facts = [
   <dl class="mt-8 grid gap-4 sm:grid-cols-3">
     {facts.map((fact) => (
       <div>
-        <dt class="text-meta font-medium text-ink-soft">{fact.label}</dt>
+        <dt class="text-sm font-medium text-ink-soft">{fact.label}</dt>
         <dd class="mt-1 text-base text-ink">{fact.value}</dd>
       </div>
     ))}

@@ -15,7 +15,10 @@ const Tag = level === 1 ? "h1" : "h2";
   {destination && (
     <span aria-hidden="true" class:list={["h-4 w-4 shrink-0 rounded-[5px]", TINT_BG[DESTINATION_TINT[destination]]]} />
   )}
-  <Tag id={id} class="font-display text-3xl font-semibold text-ink sm:text-4xl">
+  <Tag
+    id={id}
+    class:list={["font-display font-semibold text-ink", level === 1 ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"]}
+  >
     <slot />
   </Tag>
 </div>

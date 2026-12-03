@@ -19,11 +19,11 @@ const { lang } = Astro.props;
           entry.kind === "work" ? "bg-pastel-blue" : "bg-surface",
         ]}
       />
-      <p class="text-meta font-medium text-ink-soft">{entry.period[lang]}</p>
+      <p class="text-sm font-medium text-ink-soft">{entry.period[lang]}</p>
       <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 class="font-display text-xl font-semibold text-ink">{entry.title[lang]}</h2>
         {entry.note && (
-          <span class="rounded-full border border-line px-2.5 py-0.5 text-meta font-medium text-ink-soft">
+          <span class="rounded-full border border-line px-2.5 py-0.5 text-sm font-medium text-ink-soft">
             {entry.note[lang]}
           </span>
         )}
@@ -39,7 +39,7 @@ const { lang } = Astro.props;
       {entry.tags && (
         <ul class="mt-3 flex flex-wrap gap-2">
           {entry.tags.map((tag) => (
-            <li class="rounded-full bg-pastel-blue px-3 py-1 text-meta font-medium text-ink">{tag}</li>
+            <li class="rounded-full bg-pastel-blue px-3 py-1 text-sm font-medium text-ink">{tag}</li>
           ))}
         </ul>
       )}
