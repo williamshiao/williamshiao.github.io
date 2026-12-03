@@ -35,18 +35,24 @@ const pages = {
     class="pointer-events-none absolute h-72 w-72 -translate-x-40 translate-y-24 rounded-full bg-glow-2 blur-3xl"
   ></div>
 
-  <div class="relative z-10 flex w-full flex-col items-center">
-    <p class="text-sm font-semibold tracking-wider text-ink-soft uppercase sm:text-base">{s.heroRole}</p>
+  <div class="pointer-events-none relative z-10 flex w-full flex-col items-center *:pointer-events-auto">
+    <p data-hero-obstacle class="text-sm font-semibold tracking-wider text-ink-soft uppercase sm:text-base">
+      {s.heroRole}
+    </p>
     <h1
       id="hero-title"
-      data-shape-knockout
+      data-hero-obstacle
       class="mt-6 text-center font-display text-hero font-semibold tracking-tight text-balance text-ink"
     >
       William Shiao
     </h1>
-    <p class="mx-auto mt-6 max-w-xl text-lg text-balance text-ink sm:text-xl">{s.heroValue}</p>
-    <p class="mt-4 text-base text-ink-soft">{s.heroAvailability}</p>
-    <div class="mt-8 flex flex-wrap justify-center gap-4">
+    <p data-hero-obstacle class="mx-auto mt-6 max-w-xl text-lg text-balance text-ink sm:text-xl">
+      {s.heroValue}
+    </p>
+    <p data-hero-obstacle class="mt-4 text-base text-ink-soft">
+      {s.heroAvailability}
+    </p>
+    <div data-hero-obstacle class="mt-8 flex flex-wrap justify-center gap-4">
       <Button href="#work">{s.heroSeeWork}</Button>
       <Button variant="secondary" href={RESUME_PATH[lang]} hreflang={RESUME_LANG === lang ? undefined : RESUME_LANG}>
         {s.heroResume}
@@ -58,6 +64,7 @@ const pages = {
     client:visible
     pages={pages}
     languageCode={lang.toUpperCase()}
+    otherLanguage={otherLang}
     otherLanguageHref={localizePath(otherLang, "/")}
     pauseLabel={s.pauseMotion}
   />
