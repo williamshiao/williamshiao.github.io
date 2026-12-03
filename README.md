@@ -48,7 +48,8 @@ npm run dev
 ```
 
 Other scripts: `npm run build`, `npm run preview`, `npm run typecheck` (`astro check`), `npm run lint`,
-`npm run format`, `npm run test:unit` (Vitest, for the physics logic). Run the browser checks against a build with `npm run build && npx playwright test` (uses your
+`npm run format`, `npm run test:unit` (Vitest, for the physics logic). After changing a page title or description, run
+`npm run og` to redraw the link-preview images in `public/og/` (a test fails while they are stale). Run the browser checks against a build with `npm run build && npx playwright test` (uses your
 installed Chrome).
 
 ## Deploy

@@ -24,7 +24,12 @@ const sections: StringKey[] = [
 ];
 ---
 
-<BaseLayout lang={lang} path={`/work/${study.slug}`} title={study.title[lang]}>
+<BaseLayout
+  lang={lang}
+  path={`/work/${study.slug}`}
+  title={study.title[lang]}
+  description={`${s.caseStudyMetaPrefix} ${study.context[lang]}.`}
+>
   <article class="mx-auto max-w-content px-4 py-16 sm:px-6">
     <Link href={`${localizePath(lang, "/")}#work`}>{s.workBack}</Link>
     <div class="mt-6">

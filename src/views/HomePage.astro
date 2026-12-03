@@ -6,6 +6,7 @@ import ProjectsSection from "../components/home/ProjectsSection.astro";
 import ArtTeaser from "../components/home/ArtTeaser.astro";
 import AboutTeaser from "../components/home/AboutTeaser.astro";
 import ContactSection from "../components/home/ContactSection.astro";
+import PersonJsonLd from "../components/PersonJsonLd.astro";
 import type { Lang } from "../i18n/strings";
 
 interface Props {
@@ -16,6 +17,7 @@ const { lang } = Astro.props;
 ---
 
 <BaseLayout lang={lang} path="/">
+  <PersonJsonLd slot="head" lang={lang} />
   <Hero lang={lang} />
   <SelectedWork lang={lang} />
   <ProjectsSection lang={lang} />

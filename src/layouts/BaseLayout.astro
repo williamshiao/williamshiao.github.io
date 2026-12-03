@@ -3,8 +3,8 @@ import "../styles/global.css";
 import { Font } from "astro:assets";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { t, type Lang } from "../i18n/strings";
-import { localizePath } from "../i18n/paths";
+import { LANGS, t, type Lang } from "../i18n/strings";
+import { OG_LOCALE, ogImagePath, pageUrl, SITE_URL } from "../lib/seo";
 
 interface Props {
   lang: Lang;
@@ -13,12 +13,19 @@ interface Props {
   /** Page-specific title; the site name is appended. */
   title?: string;
   description?: string;
+  /** Pages that should not be indexed or previewed as themselves (the 404). */
+  noindex?: boolean;
 }
 
-const { lang, path, title, description } = Astro.props;
+const { lang, path, title, description, noindex = false } = Astro.props;
 const s = t(lang);
 const fullTitle = title ? `${title} · ${s.siteTitle}` : s.siteTitle;
-const site = Astro.site ?? new URL("https://williamshiao.github.io");
+const metaDescription = description ?? s.metaDescription;
+const site = Astro.site ?? new URL(SITE_URL);
+const url = pageUrl(lang, path, site);
+const otherLang = LANGS.find((l) => l !== lang)!;
+// The 404 has no preview of its own; it borrows the home page's.
+const ogImage = new URL(ogImagePath(lang, noindex ? "/" : path), site).href;
 ---
 
 <!doctype html>
@@ -27,12 +34,32 @@ const site = Astro.site ?? new URL("https://williamshiao.github.io");
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description ?? s.metaDescription} />
-    <link rel="canonical" href={new URL(localizePath(lang, path), site).href} />
-    <link rel="alternate" hreflang="en" href={new URL(localizePath("en", path), site).href} />
-    <link rel="alternate" hreflang="fr" href={new URL(localizePath("fr", path), site).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL(localizePath("en", path), site).href} />
+    <meta name="description" content={metaDescription} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={url} />
+        <link rel="alternate" hreflang="en" href={pageUrl("en", path, site)} />
+        <link rel="alternate" hreflang="fr" href={pageUrl("fr", path, site)} />
+        <link rel="alternate" hreflang="x-default" href={pageUrl("en", path, site)} />
+        <meta property="og:url" content={url} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={s.siteTitle} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={fullTitle} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta property="og:locale:alternate" content={OG_LOCALE[otherLang]} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/ditto.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <slot name="head" />
     <script is:inline>
       // Before first paint, so a dark theme never flashes light.
       (function () {

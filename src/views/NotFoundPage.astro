@@ -13,7 +13,7 @@ const { lang } = Astro.props;
 const s = t(lang);
 ---
 
-<BaseLayout lang={lang} path="/404" title={s.notFoundTitle}>
+<BaseLayout lang={lang} path="/404" title={s.notFoundTitle} description={s.notFoundBody} noindex>
   <div class="mx-auto max-w-content px-4 py-24 sm:px-6">
     <SectionHeading id="not-found-title" level={1}>
       {s.notFoundTitle}

@@ -79,6 +79,11 @@ const en = {
   notFoundTitle: "Page not found",
   notFoundBody: "This page doesn't exist or has moved.",
   notFoundHome: "Go to the home page",
+
+  /** Meta description of a case study, before its context. The title is
+   * already beside it in search results and link previews.
+   * TODO(WILLIAM): once the outcomes are written, they make a better description. */
+  caseStudyMetaPrefix: "UX case study:",
 };
 
 export type Strings = typeof en;
@@ -162,6 +167,8 @@ const fr: Strings = {
   notFoundTitle: "Page introuvable",
   notFoundBody: "Cette page n'existe pas ou a été déplacée.",
   notFoundHome: "Aller à l'accueil",
+
+  caseStudyMetaPrefix: "Étude de cas UX :",
 };
 
 const STRINGS: Record<Lang, Strings> = { en, fr };
