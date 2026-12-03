@@ -1,6 +1,6 @@
 ---
 import { t, type Lang } from "../i18n/strings";
-import { localizePath, RESUME_PATH } from "../i18n/paths";
+import { localizePath, RESUME_LANG, RESUME_PATH } from "../i18n/paths";
 
 interface Props {
   lang: Lang;
@@ -15,7 +15,13 @@ const links = [
   { href: localizePath(lang, "/") + "#work", label: s.navWork, current: path.startsWith("/work/") },
   { href: localizePath(lang, "/about"), label: s.navAbout, current: path === "/about" },
   { href: localizePath(lang, "/art"), label: s.navArt, current: path === "/art" },
-  { href: RESUME_PATH[lang], label: s.navResume, current: false },
+  {
+    href: RESUME_PATH[lang],
+    label: s.navResume,
+    current: false,
+    hreflang: RESUME_LANG === lang ? undefined : RESUME_LANG,
+    note: s.resumeNote,
+  },
 ];
 
 const linkClass =
@@ -52,10 +58,12 @@ const linkClass =
         <li>
           <a
             href={link.href}
+            hreflang={link.hreflang}
             aria-current={link.current ? "page" : undefined}
             class:list={[linkClass, link.current && "font-semibold underline decoration-accent decoration-2"]}
           >
             {link.label}
+            {link.note && <span class="sr-only"> ({link.note})</span>}
           </a>
         </li>
       ))}
