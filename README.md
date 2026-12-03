@@ -6,6 +6,8 @@ push around with your cursor.
 
 **Live site:** https://williamshiao.github.io/
 
+![The hero: rounded shapes labeled Work, About, Art and Contact drift around the name William Shiao, and the cursor shoves them aside.](docs/hero.gif)
+
 ## Stack
 
 - [Astro](https://astro.build/) prerenders every route to static HTML, in English at `/` and French at `/fr/`
