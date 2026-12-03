@@ -6,7 +6,8 @@ export const LANGS: Lang[] = ["en", "fr"];
 
 const en = {
   siteTitle: "William Shiao",
-  metaDescription: "Portfolio of William Shiao: software projects, work history and illustrations.",
+  metaDescription:
+    "William Shiao, software engineer and UX designer in Montréal. UX case studies, engineering and game projects, and illustrations.",
   skipToContent: "Skip to content",
   navLabel: "Main",
   navHome: "William Shiao, home",
@@ -85,7 +86,8 @@ export type StringKey = keyof Strings;
 
 const fr: Strings = {
   siteTitle: "William Shiao",
-  metaDescription: "Portfolio de William Shiao : projets logiciels, parcours professionnel et illustrations.",
+  metaDescription:
+    "William Shiao, ingénieur logiciel et designer UX à Montréal. Études de cas UX, projets d'ingénierie et de jeux vidéo, et illustrations.",
   skipToContent: "Aller au contenu",
   navLabel: "Principale",
   navHome: "William Shiao, accueil",

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { ROUTES } from "./routes";
 
 test.describe("hero above the fold on a phone (P2.1)", () => {
   test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
@@ -57,6 +58,18 @@ test.describe("contact (P2.7)", () => {
       await contact.getByRole("button", { name: copy }).click();
       await expect(contact.getByRole("status")).toHaveText(copied);
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("william-shiao@hotmail.com");
+    });
+  }
+});
+
+test.describe("copy rules (P2.8)", () => {
+  for (const route of ROUTES) {
+    test(`no em dashes, description set: ${route}`, async ({ page }) => {
+      await page.goto(route);
+      expect(await page.locator("body").innerText()).not.toContain("—");
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(description).not.toContain("—");
+      expect(description!.length).toBeLessThanOrEqual(160);
     });
   }
 });
