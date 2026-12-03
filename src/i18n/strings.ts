@@ -66,6 +66,7 @@ const en = {
   artTitle: "Art",
   artIntro: "A few personal drawings. See the rest of my portfolio on ArtStation.",
   artArtstationLabel: "View full portfolio on ArtStation",
+  artSeeAll: "See all art",
 
   notFoundTitle: "Page not found",
   notFoundBody: "This page doesn't exist or has moved.",
@@ -140,6 +141,7 @@ const fr: Strings = {
   artTitle: "Art",
   artIntro: "Quelques dessins personnels. Voyez le reste de mon portfolio sur ArtStation.",
   artArtstationLabel: "Voir le portfolio complet sur ArtStation",
+  artSeeAll: "Voir toutes les illustrations",
 
   notFoundTitle: "Page introuvable",
   notFoundBody: "Cette page n'existe pas ou a été déplacée.",

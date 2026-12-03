@@ -1,0 +1,28 @@
+---
+import type { Artwork } from "../data/artworks";
+import type { Lang } from "../i18n/strings";
+
+interface Props {
+  artwork: Artwork;
+  lang: Lang;
+}
+
+const { artwork, lang } = Astro.props;
+---
+
+<a href={artwork.url} class="group block">
+  <span class="block aspect-square overflow-hidden rounded-lg outline-2 outline-offset-2 outline-line">
+    <img
+      src={artwork.image}
+      alt={artwork.alt[lang]}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover transition-transform group-hover:scale-[1.02]"
+    />
+  </span>
+  <span class="mt-2 block text-base font-medium text-ink group-hover:underline">{artwork.title}</span>
+  <span class="block text-meta text-ink-soft">
+    {artwork.year}
+    {artwork.fanArt && <span> · {artwork.fanArt[lang]}</span>}
+  </span>
+</a>

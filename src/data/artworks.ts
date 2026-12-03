@@ -1,12 +1,22 @@
+import type { Localized } from "../i18n/localized";
+
 export interface Artwork {
   id: string;
+  /** The title as published on ArtStation. */
   title: string;
   year: string;
   image: string;
   url: string;
+  /** What the image shows, for people who can't see it. */
+  alt: Localized;
+  /** Set when the piece depicts someone else's character or game. */
+  fanArt?: Localized;
 }
 
 export const ARTSTATION_URL = "https://www.artstation.com/williamshiao";
+
+/** The ids shown on the home page, in order. */
+export const FEATURED_ART_IDS = ["scythe-contest", "fantasy-forest", "jinx"];
 
 export const artworks: Artwork[] = [
   {
@@ -15,6 +25,14 @@ export const artworks: Artwork[] = [
     year: "2024",
     image: "/art/scythe-contest.jpg",
     url: "https://www.artstation.com/artwork/5vLPGE",
+    alt: {
+      en: "A design sheet for a scythe built from a katana, a gunblade and a broken spear, drawn from the front, the side and folded, with handwritten notes.",
+      fr: "Une planche de conception d'une faux faite d'un katana, d'une lame-pistolet et d'une lance brisée, dessinée de face, de côté et repliée, avec des notes manuscrites.",
+    },
+    fanArt: {
+      en: "Fan art: Final Fantasy XIV weapon design contest",
+      fr: "Fan art : concours de conception d'armes de Final Fantasy XIV",
+    },
   },
   {
     id: "jinx",
@@ -22,6 +40,11 @@ export const artworks: Artwork[] = [
     year: "2021",
     image: "/art/jinx.jpg",
     url: "https://www.artstation.com/artwork/18yYxG",
+    alt: {
+      en: "Jinx laughing with her eyes shut, long blue braids swinging, holding up a trigger in front of a pink and yellow explosion.",
+      fr: "Jinx qui rit les yeux fermés, ses longues tresses bleues au vent, brandissant un détonateur devant une explosion rose et jaune.",
+    },
+    fanArt: { en: "Fan art: Jinx (League of Legends)", fr: "Fan art : Jinx (League of Legends)" },
   },
   {
     id: "fantasy-forest",
@@ -29,6 +52,10 @@ export const artworks: Artwork[] = [
     year: "2021",
     image: "/art/fantasy-forest.jpg",
     url: "https://www.artstation.com/artwork/lxnJ05",
+    alt: {
+      en: "A forest clearing framed by twisting trees with pink flowers, a small masked creature peeking out of a hollow and a beach in the distance.",
+      fr: "Une clairière encadrée d'arbres tordus aux fleurs roses, une petite créature masquée qui sort d'un creux et une plage au loin.",
+    },
   },
   {
     id: "red-samurai",
@@ -36,6 +63,10 @@ export const artworks: Artwork[] = [
     year: "2020",
     image: "/art/red-samurai.jpg",
     url: "https://www.artstation.com/artwork/184LeG",
+    alt: {
+      en: "A blonde warrior in black and steel armor with a red scarf, holding a red katana, a staff with a hanging red crystal beside her.",
+      fr: "Une guerrière blonde en armure noire et acier avec un foulard rouge, tenant un katana rouge, à côté d'un bâton d'où pend un cristal rouge.",
+    },
   },
   {
     id: "huh",
@@ -43,6 +74,10 @@ export const artworks: Artwork[] = [
     year: "2020",
     image: "/art/huh.jpg",
     url: "https://www.artstation.com/artwork/0nDoZy",
+    alt: {
+      en: "A black and white comic panel: a skeleton astronaut stares at a smiling star bursting with light, with a speech bubble that says Huh?",
+      fr: "Une case de bande dessinée en noir et blanc : un astronaute squelette fixe une étoile souriante qui éclate de lumière, avec une bulle qui dit Huh?",
+    },
   },
   {
     id: "spider-gwen-2019",
@@ -50,6 +85,11 @@ export const artworks: Artwork[] = [
     year: "2019",
     image: "/art/spider-gwen-2019.jpg",
     url: "https://www.artstation.com/artwork/dO6dnw",
+    alt: {
+      en: "A painted comic cover of Spider-Gwen in her white hood, fighting off mechanical tentacles high above pink city buildings.",
+      fr: "Une couverture de bande dessinée peinte : Spider-Gwen, capuche blanche, repousse des tentacules mécaniques bien au-dessus d'immeubles roses.",
+    },
+    fanArt: { en: "Fan art: Spider-Gwen (Marvel)", fr: "Fan art : Spider-Gwen (Marvel)" },
   },
   {
     id: "spider-gwen",
@@ -57,6 +97,11 @@ export const artworks: Artwork[] = [
     year: "2019",
     image: "/art/spider-gwen.jpg",
     url: "https://www.artstation.com/artwork/KaRO4X",
+    alt: {
+      en: "An inked comic cover of Spider-Gwen in her white hood, caught among mechanical tentacles high above pink city buildings.",
+      fr: "Une couverture de bande dessinée encrée : Spider-Gwen, capuche blanche, prise entre des tentacules mécaniques bien au-dessus d'immeubles roses.",
+    },
+    fanArt: { en: "Fan art: Spider-Gwen (Marvel)", fr: "Fan art : Spider-Gwen (Marvel)" },
   },
   {
     id: "haunted",
@@ -64,6 +109,11 @@ export const artworks: Artwork[] = [
     year: "2020",
     image: "/art/haunted.jpg",
     url: "https://www.artstation.com/artwork/9mzkZo",
+    alt: {
+      en: "A masked wanderer in a red cloak holds a glowing yellow shard and a green energy sword, wrapped in swirling teal light.",
+      fr: "Un voyageur masqué en cape rouge tient un éclat jaune lumineux et une épée d'énergie verte, enveloppé de tourbillons de lumière turquoise.",
+    },
+    fanArt: { en: "Fan art: the Drifter (Hyper Light Drifter)", fr: "Fan art : le Drifter (Hyper Light Drifter)" },
   },
   {
     id: "infernal-amumu",
@@ -71,6 +121,11 @@ export const artworks: Artwork[] = [
     year: "2021",
     image: "/art/infernal-amumu.jpg",
     url: "https://www.artstation.com/artwork/3dkA2D",
+    alt: {
+      en: "A small mummy outlined in flames sits with glowing white eyes against a smoky background.",
+      fr: "Une petite momie bordée de flammes est assise, les yeux blancs et lumineux, sur un fond enfumé.",
+    },
+    fanArt: { en: "Fan art: Amumu (League of Legends)", fr: "Fan art : Amumu (League of Legends)" },
   },
   {
     id: "future-tracer",
@@ -78,6 +133,11 @@ export const artworks: Artwork[] = [
     year: "2020",
     image: "/art/future-tracer.jpg",
     url: "https://www.artstation.com/artwork/xJwZv1",
+    alt: {
+      en: "Tracer with spiky dark hair and goggles, a glowing device on her chest, surrounded by blue lightning.",
+      fr: "Tracer, cheveux foncés en pointes et lunettes, un appareil lumineux sur la poitrine, entourée d'éclairs bleus.",
+    },
+    fanArt: { en: "Fan art: Tracer (Overwatch)", fr: "Fan art : Tracer (Overwatch)" },
   },
   {
     id: "katarina",
@@ -85,6 +145,11 @@ export const artworks: Artwork[] = [
     year: "2021",
     image: "/art/katarina.jpg",
     url: "https://www.artstation.com/artwork/18GAqK",
+    alt: {
+      en: "Katarina, red-haired with a scar over one eye, stares ahead in dark armor while red-eyed armored soldiers stand behind her.",
+      fr: "Katarina, cheveux roux et cicatrice sur l'œil, regarde droit devant en armure sombre, des soldats aux yeux rouges derrière elle.",
+    },
+    fanArt: { en: "Fan art: Katarina (League of Legends)", fr: "Fan art : Katarina (League of Legends)" },
   },
   {
     id: "nier-2b",
@@ -92,5 +157,10 @@ export const artworks: Artwork[] = [
     year: "2017",
     image: "/art/nier-2b.jpg",
     url: "https://www.artstation.com/artwork/4qKA2",
+    alt: {
+      en: "2B in a black dress and blindfold rests her katana on her shoulder, a small floating robot and ruined steel girders behind her.",
+      fr: "2B, robe noire et bandeau sur les yeux, appuie son katana sur son épaule, un petit robot flottant et des poutres d'acier en ruine derrière elle.",
+    },
+    fanArt: { en: "Fan art: 2B (NieR:Automata)", fr: "Fan art : 2B (NieR:Automata)" },
   },
 ];
