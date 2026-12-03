@@ -143,3 +143,68 @@ test.describe("P4.3 navigation shapes", () => {
     expect(cursor).not.toBe("pointer");
   });
 });
+
+test.describe("P4.4 performance", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      (window as unknown as { rafCount: number }).rafCount = 0;
+      window.requestAnimationFrame = (cb) =>
+        raf((t) => {
+          (window as unknown as { rafCount: number }).rafCount++;
+          cb(t);
+        });
+    });
+  });
+  const frames = (page: Page) => page.evaluate(() => (window as unknown as { rafCount: number }).rafCount);
+
+  test("at most 10 shapes under 640 px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
+    expect(await page.locator("[data-hero] svg [data-shape]").count()).toBeLessThanOrEqual(10);
+  });
+
+  test("the loop stops when the hero is off screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect.poll(() => frames(page)).toBeGreaterThan(10);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    const before = await frames(page);
+    await page.waitForTimeout(1000);
+    expect(await frames(page)).toBe(before);
+  });
+
+  test("no loop at all under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
+    await page.waitForTimeout(1000);
+    expect(await frames(page)).toBe(0);
+  });
+
+  test("4 ms or less of script per frame at 4x CPU throttle", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Performance.enable");
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    const script = async () =>
+      (await cdp.send("Performance.getMetrics")).metrics.find((m) => m.name === "ScriptDuration")!.value;
+    const startScript = await script();
+    const startFrames = await frames(page);
+    // Sweep the mouse through the hero so the cursor body keeps everything awake.
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.move(100, 200 + i * 60, { steps: 1 });
+      await page.mouse.move(1180, 260 + i * 60, { steps: 40 });
+    }
+    const ms = ((await script()) - startScript) * 1000;
+    const count = (await frames(page)) - startFrames;
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    console.log(`script ${ms.toFixed(0)} ms over ${count} frames = ${(ms / count).toFixed(2)} ms/frame`);
+    expect(count).toBeGreaterThan(30);
+    expect(ms / count).toBeLessThanOrEqual(4);
+  });
+});
