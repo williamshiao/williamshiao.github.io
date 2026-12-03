@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { gzipSync } from "node:zlib";
 import { ROUTES } from "./routes";
 
 test.describe("P5.2 fonts", () => {
@@ -96,6 +97,37 @@ test.describe("P5.1 images", () => {
         expect(image.sources, image.src!).toEqual(["image/avif", "image/webp"]);
         if (image.belowFold) expect(image.loading, image.src!).toBe("lazy");
       }
+    });
+  }
+});
+
+/** Gzipped bytes of every script a route runs: external files and inline blocks. */
+async function scriptBytes(page: Page, route: string): Promise<number> {
+  const bodies: Buffer[] = [];
+  page.on("response", async (response) => {
+    if (response.request().resourceType() === "script") bodies.push(await response.body());
+  });
+  await page.goto(route);
+  if ((await page.locator("[data-hero]").count()) > 0) {
+    await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
+  }
+  await page.waitForLoadState("networkidle");
+  const inline = await page.locator("script:not([src])").evaluateAll((els) => els.map((el) => el.textContent ?? ""));
+  return [...bodies, ...inline.map((text) => Buffer.from(text))].reduce((sum, b) => sum + gzipSync(b).length, 0);
+}
+
+test.describe("P5.3 JavaScript", () => {
+  test("home ships 100 KB gzip or less", async ({ page }) => {
+    const bytes = await scriptBytes(page, "/");
+    console.log(`home JS: ${(bytes / 1024).toFixed(1)} KB gzip`);
+    expect(bytes).toBeLessThanOrEqual(100 * 1024);
+  });
+
+  for (const route of ROUTES.filter((r) => r.includes("/work/"))) {
+    test(`case study ${route} ships near zero JS`, async ({ page }) => {
+      // Theme, menu and theme toggle only: no framework, no island.
+      expect(await scriptBytes(page, route)).toBeLessThanOrEqual(3 * 1024);
+      await expect(page.locator("astro-island")).toHaveCount(0);
     });
   }
 });
