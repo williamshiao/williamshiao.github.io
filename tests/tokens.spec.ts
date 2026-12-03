@@ -49,7 +49,14 @@ test.describe("type scale and families (P3.2)", () => {
         const textNodes = [...document.querySelectorAll("body svg text")];
         return [...visible, ...textNodes].map((el) => {
           const style = getComputedStyle(el);
-          return { size: style.fontSize, family: style.fontFamily.split(",")[0].replace(/"/g, "").trim() };
+          return {
+            size: style.fontSize, // Astro's font API names each self-hosted family "Name-<hash>".
+            family: style.fontFamily
+              .split(",")[0]
+              .replace(/"/g, "")
+              .trim()
+              .replace(/-[0-9a-f]{16}$/, ""),
+          };
         });
       });
       const offScale = [...new Set(found.map((f) => f.size))].filter((size) => !TYPE_SCALE.includes(size));

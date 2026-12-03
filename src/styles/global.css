@@ -59,8 +59,10 @@
      in even steps; a single 4 px half-step is allowed for tight insets). */
   --container-content: 75rem;
 
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* The families and their metric-matched fallbacks come from Astro's font
+     API (astro.config.mjs, <Font> in BaseLayout). */
+  --font-display: var(--font-space-grotesk);
+  --font-body: var(--font-inter);
 }
 
 :root[data-theme="dark"] {

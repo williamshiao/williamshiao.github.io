@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { Font } from "astro:assets";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { t, type Lang } from "../i18n/strings";
@@ -44,12 +45,9 @@ const site = Astro.site ?? new URL("https://williamshiao.github.io");
         document.documentElement.classList.add("js");
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-inter" />
+    {/* The hero name is Space Grotesk 600: preload it so the name paints in its own face. */}
+    <Font cssVariable="--font-space-grotesk" preload={[{ weight: 600, subset: "latin" }]} />
   </head>
   <body class="flex min-h-svh flex-col">
     <a
