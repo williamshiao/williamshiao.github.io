@@ -43,3 +43,20 @@ test("about section shows the headshot with alt text", async ({ page }) => {
   await expect(img).toHaveAttribute("alt", /William Shiao/);
   await expect(img).toBeVisible();
 });
+
+test.describe("contact (P2.7)", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+  for (const [route, copy, copied] of [
+    ["/", "Copy email", "Email copied"],
+    ["/fr/", "Copier le courriel", "Courriel copié"],
+  ] as const) {
+    test(route, async ({ page }) => {
+      await page.goto(route);
+      const contact = page.locator("#contact");
+      await expect(contact.getByRole("link", { name: "william-shiao@hotmail.com" })).toBeVisible();
+      await contact.getByRole("button", { name: copy }).click();
+      await expect(contact.getByRole("status")).toHaveText(copied);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("william-shiao@hotmail.com");
+    });
+  }
+});
