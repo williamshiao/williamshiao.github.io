@@ -96,3 +96,50 @@ test("the hero has one h1 and no knockout copy", async ({ page }) => {
   await expect(page.locator("[data-shape-knockout]")).toHaveCount(0);
   await expect(page.locator("[data-hero] [aria-hidden='true']", { hasText: "William Shiao" })).toHaveCount(0);
 });
+
+test.describe("P4.3 navigation shapes", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+
+  test("real links, hidden from the keyboard and screen readers", async ({ page }) => {
+    await page.goto("/");
+    const links = page.locator("[data-hero] a[data-shape-link]");
+    await expect(links).toHaveCount(5);
+    const found = await links.evaluateAll((els) =>
+      els.map((el) => [el.dataset.shapeLink, el.getAttribute("href"), el.tabIndex, el.getAttribute("aria-hidden")]),
+    );
+    expect(found).toEqual([
+      ["language", "/fr/", -1, "true"],
+      ["work", "/#work", -1, "true"],
+      ["about", "/about", -1, "true"],
+      ["art", "/art", -1, "true"],
+      ["contact", "/#contact", -1, "true"],
+    ]);
+    await expect(page.locator("[data-hero] svg text")).toHaveCount(5); // four labels and the globe code
+  });
+
+  test("the layout is the same on every visit", async ({ page }) => {
+    const layout = async () => {
+      await page.goto("/");
+      await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
+      await page.evaluate(() => document.fonts.ready);
+      return page
+        .locator("[data-hero] svg [data-shape]")
+        .evaluateAll((gs) => gs.map((g) => g.getAttribute("transform")));
+    };
+    expect(await layout()).toEqual(await layout());
+  });
+
+  test("decorative shapes get no pointer cursor or hover", async ({ page }) => {
+    await page.goto("/");
+    const decorative = page.locator("[data-hero] svg [data-shape][data-interactive='false']").first();
+    const box = (await decorative.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(300);
+    expect(await decorative.evaluate((g) => (g as SVGGElement).style.filter)).toBe("");
+    const cursor = await page.evaluate(
+      ([x, y]) => getComputedStyle(document.elementFromPoint(x, y)!).cursor,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    expect(cursor).not.toBe("pointer");
+  });
+});
