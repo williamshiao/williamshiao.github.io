@@ -1,6 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import SectionHeading from "../SectionHeading.astro";
-import { projects, type Project, type ProjectGroup } from "../../data/projects";
+import Todo from "../Todo.astro";
+import { projects, type ProjectGroup, type ProjectLinkKind } from "../../data/projects";
 import { t, type Lang, type StringKey } from "../../i18n/strings";
 
 interface Props {
@@ -15,7 +17,7 @@ const groups: { id: ProjectGroup; heading: StringKey }[] = [
   { id: "games", heading: "projectsGamesHeading" },
 ];
 
-const linkLabel: Record<NonNullable<Project["link"]>["kind"], StringKey> = {
+const linkLabel: Record<ProjectLinkKind, StringKey> = {
   video: "projectsLinkVideo",
   play: "projectsLinkPlay",
   page: "projectsLinkPage",
@@ -30,32 +32,55 @@ const linkLabel: Record<NonNullable<Project["link"]>["kind"], StringKey> = {
       <h3 id={`projects-${group.id}`} class="font-display text-xl font-semibold text-ink">
         {s[group.heading]}
       </h3>
-      <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+      <ul class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects
           .filter((p) => p.group === group.id)
           .map((project) => (
-            <li class="flex flex-col rounded-2xl border border-line bg-surface px-5 py-4">
-              <div class="flex items-baseline justify-between gap-3">
-                <h4 class="font-display text-lg font-semibold text-ink">{project.title[lang]}</h4>
-                <span class="shrink-0 text-meta text-ink-soft">{project.period[lang]}</span>
-              </div>
-              <p class="mt-2 text-base text-ink-soft">{project.summary[lang]}</p>
-              <ul class="mt-3 flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <li class="rounded-full bg-pastel-blue px-2.5 py-0.5 text-meta font-medium text-ink">{tag}</li>
-                ))}
-              </ul>
-              {project.link && (
-                <div class="mt-auto pt-4">
-                  <a
-                    href={project.link.url}
-                    class="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-accent sm:min-h-6"
-                  >
-                    {s[linkLabel[project.link.kind]]}
-                    <span class="sr-only">: {project.title[lang]}</span>
-                  </a>
+            <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+              {project.image ? (
+                <Image
+                  src={project.image.src}
+                  alt={project.image.alt[lang]}
+                  widths={[400, 640, 800]}
+                  sizes="(min-width: 64rem) 380px, (min-width: 40rem) 50vw, 100vw"
+                  class="aspect-video w-full object-cover"
+                />
+              ) : (
+                <div class="flex aspect-video items-center bg-pastel-lilac p-4">
+                  <Todo text={`TODO(WILLIAM): a 16:9 still from ${project.title.en}.`} />
                 </div>
               )}
+              <div class="flex flex-1 flex-col px-5 py-4">
+                <h4 class="font-display text-lg font-semibold text-ink">{project.title[lang]}</h4>
+                <p class="mt-1 text-meta text-ink-soft">
+                  {project.year}
+                  {project.role && <span> · {project.role[lang]}</span>}
+                </p>
+                {!project.role && (
+                  <div class="mt-2">
+                    <Todo text="TODO(WILLIAM): role (solo or team of N)." />
+                  </div>
+                )}
+                <p class="mt-3 text-base text-ink-soft">{project.summary[lang]}</p>
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {project.tags.map((tag) => (
+                    <li class="rounded-full bg-pastel-blue px-2.5 py-0.5 text-meta font-medium text-ink">{tag}</li>
+                  ))}
+                </ul>
+                <div class="mt-auto pt-4">
+                  {project.link ? (
+                    <a
+                      href={project.link.url}
+                      class="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-accent-text underline decoration-2 underline-offset-4 sm:min-h-6"
+                    >
+                      {s[linkLabel[project.link.kind]]}
+                      <span class="sr-only">: {project.title[lang]}</span>
+                    </a>
+                  ) : (
+                    <Todo text={`TODO(WILLIAM): a demo or source link for ${project.title.en}.`} />
+                  )}
+                </div>
+              </div>
             </li>
           ))}
       </ul>
