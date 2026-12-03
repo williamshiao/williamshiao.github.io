@@ -25,7 +25,9 @@ const linkLabel: Record<ProjectLinkKind, StringKey> = {
 ---
 
 <section id="projects" aria-labelledby="projects-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
-  <SectionHeading id="projects-title">{s.projectsTitle}</SectionHeading>
+  <SectionHeading id="projects-title" destination="work">
+    {s.projectsTitle}
+  </SectionHeading>
   <p class="mt-3 max-w-[65ch] text-base text-ink-soft">{s.projectsIntro}</p>
   {groups.map((group) => (
     <section aria-labelledby={`projects-${group.id}`} class="mt-10">
@@ -64,7 +66,7 @@ const linkLabel: Record<ProjectLinkKind, StringKey> = {
                 <p class="mt-3 text-base text-ink-soft">{project.summary[lang]}</p>
                 <ul class="mt-3 flex flex-wrap gap-2">
                   {project.tags.map((tag) => (
-                    <li class="rounded-full bg-pastel-blue px-2.5 py-0.5 text-meta font-medium text-ink">{tag}</li>
+                    <li class="rounded-full bg-pastel-lilac px-2.5 py-0.5 text-meta font-medium text-ink">{tag}</li>
                   ))}
                 </ul>
                 <div class="mt-auto pt-4">

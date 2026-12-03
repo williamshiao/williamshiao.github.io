@@ -13,12 +13,12 @@ const s = t(lang);
 const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 const cards = [
-  { href: GITHUB_URL, label: s.contactGithubLabel, value: display(GITHUB_URL), tint: "bg-pastel-blue", icon: "code" },
+  { href: GITHUB_URL, label: s.contactGithubLabel, value: display(GITHUB_URL), tint: "bg-pastel-pink", icon: "code" },
   {
     href: LINKEDIN_URL,
     label: s.contactLinkedinLabel,
     value: display(LINKEDIN_URL),
-    tint: "bg-pastel-mint",
+    tint: "bg-pastel-pink",
     icon: "in",
   },
 ];
@@ -31,7 +31,9 @@ const facts = [
 ---
 
 <section id="contact" aria-labelledby="contact-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
-  <SectionHeading id="contact-title">{s.contactTitle}</SectionHeading>
+  <SectionHeading id="contact-title" destination="contact">
+    {s.contactTitle}
+  </SectionHeading>
   <p class="mt-3 max-w-[65ch] text-base text-ink-soft">{s.contactIntro}</p>
   <div class="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface px-5 py-4 sm:flex-row sm:items-center">
     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pastel-pink text-ink">

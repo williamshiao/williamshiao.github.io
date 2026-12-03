@@ -15,7 +15,9 @@ const featured = FEATURED_ART_IDS.map((id) => artworks.find((a) => a.id === id))
 ---
 
 <section id="art" aria-labelledby="art-teaser-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
-  <SectionHeading id="art-teaser-title">{s.artTitle}</SectionHeading>
+  <SectionHeading id="art-teaser-title" destination="art">
+    {s.artTitle}
+  </SectionHeading>
   <p class="mt-3 max-w-[65ch] text-base text-ink-soft">{s.artIntro}</p>
   <ul class="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3">
     {featured.map((artwork) => (

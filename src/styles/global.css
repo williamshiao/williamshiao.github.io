@@ -15,6 +15,11 @@
   --color-pastel-mint: #dcf0e6;
   --color-pastel-sand: #f5ecd9;
 
+  /* Soft light behind the hero text. Separate from the pastels because the
+     dark pastels read as a grey smear when blurred behind text. */
+  --color-glow-1: rgb(246 217 232 / 0.5);
+  --color-glow-2: rgb(219 233 245 / 0.4);
+
   /* The one accent. `accent` is for fills, borders and focus rings (3:1 is
      enough there); `accent-text` is darker in light mode so magenta text
      still clears 4.5:1 on the canvas. */
@@ -42,6 +47,9 @@
   --color-pastel-blue: #1f3448;
   --color-pastel-mint: #1e3d30;
   --color-pastel-sand: #3d3220;
+
+  --color-glow-1: rgb(240 171 252 / 0.07);
+  --color-glow-2: rgb(147 197 253 / 0.05);
 
   --color-accent: #f0abfc;
   --color-accent-text: #f0abfc;

@@ -61,7 +61,7 @@ function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
   if (spec.kind === "circle") {
     const el = document.createElementNS(NS, "circle");
     el.setAttribute("r", String(spec.size));
-    el.setAttribute("fill", spec.color);
+    el.style.setProperty("fill", spec.color);
     return el;
   }
   if (spec.kind === "rect") {
@@ -72,7 +72,7 @@ function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
     el.setAttribute("width", String(spec.size * 2));
     el.setAttribute("height", String(hh * 2));
     el.setAttribute("rx", String(Math.min(spec.size, hh) * 0.35));
-    el.setAttribute("fill", spec.color);
+    el.style.setProperty("fill", spec.color);
     return el;
   }
   const el = document.createElementNS(NS, "polygon");
@@ -82,7 +82,7 @@ function createShapeElement(spec: ShapeSpec): SVGGraphicsElement {
       .map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`)
       .join(" "),
   );
-  el.setAttribute("fill", spec.color);
+  el.style.setProperty("fill", spec.color);
   return el;
 }
 
@@ -99,8 +99,8 @@ function createLightSwitch(spec: ShapeSpec) {
   plate.setAttribute("width", String(hw * 2));
   plate.setAttribute("height", String(hh * 2));
   plate.setAttribute("rx", String(hw * 0.22));
-  plate.setAttribute("fill", spec.color);
-  plate.setAttribute("stroke", line);
+  plate.style.setProperty("fill", spec.color);
+  plate.style.setProperty("stroke", line);
   plate.setAttribute("stroke-width", String(strokeWidth));
   g.appendChild(plate);
 
@@ -109,8 +109,8 @@ function createLightSwitch(spec: ShapeSpec) {
     const screw = document.createElementNS(NS, "circle");
     screw.setAttribute("cy", String(screwY));
     screw.setAttribute("r", String(screwR));
-    screw.setAttribute("fill", spec.color);
-    screw.setAttribute("stroke", line);
+    screw.style.setProperty("fill", spec.color);
+    screw.style.setProperty("stroke", line);
     screw.setAttribute("stroke-width", String(strokeWidth * 0.6));
     g.appendChild(screw);
     const slot = document.createElementNS(NS, "path");
@@ -119,7 +119,7 @@ function createLightSwitch(spec: ShapeSpec) {
       "d",
       `M 0 ${(screwY - d).toFixed(2)} V ${(screwY + d).toFixed(2)} M ${(-d).toFixed(2)} ${screwY} H ${d.toFixed(2)}`,
     );
-    slot.setAttribute("stroke", line);
+    slot.style.setProperty("stroke", line);
     slot.setAttribute("stroke-width", String(strokeWidth * 0.5));
     g.appendChild(slot);
   }
@@ -141,7 +141,7 @@ function createLightSwitch(spec: ShapeSpec) {
   ];
   const toggleShape = document.createElementNS(NS, "polygon");
   toggleShape.setAttribute("points", points.map(([px, py]) => `${px.toFixed(2)},${py.toFixed(2)}`).join(" "));
-  toggleShape.setAttribute("stroke", line);
+  toggleShape.style.setProperty("stroke", line);
   toggleShape.setAttribute("stroke-width", String(strokeWidth * 0.8));
   toggleShape.setAttribute("stroke-linejoin", "round");
   toggleGroup.appendChild(toggleShape);
@@ -149,7 +149,7 @@ function createLightSwitch(spec: ShapeSpec) {
 
   const update = (dark: boolean) => {
     toggleGroup.setAttribute("transform", dark ? "scale(1,-1)" : "scale(1,1)");
-    toggleShape.setAttribute("fill", dark ? "#4c4a63" : "#fbbf24");
+    toggleShape.style.setProperty("fill", dark ? "var(--color-ink-soft)" : "var(--color-pastel-sand)");
   };
   return { g, update };
 }
@@ -162,23 +162,23 @@ function createLanguageGlobe(spec: ShapeSpec, code: string) {
 
   const globe = document.createElementNS(NS, "circle");
   globe.setAttribute("r", String(r));
-  globe.setAttribute("fill", spec.color);
-  globe.setAttribute("stroke", line);
+  globe.style.setProperty("fill", spec.color);
+  globe.style.setProperty("stroke", line);
   globe.setAttribute("stroke-width", String(strokeWidth));
   g.appendChild(globe);
 
   const meridian = document.createElementNS(NS, "ellipse");
   meridian.setAttribute("rx", String(r * 0.42));
   meridian.setAttribute("ry", String(r));
-  meridian.setAttribute("fill", "none");
-  meridian.setAttribute("stroke", line);
+  meridian.style.setProperty("fill", "none");
+  meridian.style.setProperty("stroke", line);
   meridian.setAttribute("stroke-width", String(strokeWidth * 0.7));
   g.appendChild(meridian);
 
   const equator = document.createElementNS(NS, "line");
   equator.setAttribute("x1", String(-r));
   equator.setAttribute("x2", String(r));
-  equator.setAttribute("stroke", line);
+  equator.style.setProperty("stroke", line);
   equator.setAttribute("stroke-width", String(strokeWidth * 0.7));
   g.appendChild(equator);
 
@@ -188,10 +188,7 @@ function createLanguageGlobe(spec: ShapeSpec, code: string) {
   text.setAttribute("font-family", "var(--font-display)");
   text.setAttribute("font-weight", "700");
   text.setAttribute("font-size", String(r * 0.42));
-  text.setAttribute("fill", "#ffffff");
-  text.setAttribute("stroke", line);
-  text.setAttribute("stroke-width", "2.2");
-  text.setAttribute("paint-order", "stroke");
+  text.style.setProperty("fill", line);
   text.textContent = code;
   g.appendChild(text);
   return g;
@@ -205,11 +202,7 @@ function createLabelElement(text: string, size: number): SVGGElement {
   el.setAttribute("font-family", "var(--font-display)");
   el.setAttribute("font-weight", "600");
   el.setAttribute("font-size", String(Math.max(13, size * 0.2)));
-  el.setAttribute("fill", "#ffffff");
-  el.setAttribute("stroke", "var(--color-ink)");
-  el.setAttribute("stroke-width", "3");
-  el.setAttribute("stroke-linejoin", "round");
-  el.setAttribute("paint-order", "stroke");
+  el.style.setProperty("fill", "var(--color-ink)");
   el.textContent = text;
   g.appendChild(el);
   return g;
@@ -395,8 +388,8 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
       for (let i = 0; i < SETTLE_STEPS; i++) Engine.update(engine, FRAME_MS);
     }
 
-    // The white copy of the hero name, clipped to the shapes so the part of
-    // the name a shape covers reads white instead of disappearing.
+    // A copy of the hero name above the shapes, clipped to them, so the part
+    // of the name a shape covers still reads instead of disappearing.
     const knockoutSource = hero.querySelector<HTMLElement>(KNOCKOUT_SELECTOR);
     const knockoutCopy = knockoutRef.current;
     let clipEls: (SVGCircleElement | SVGPolygonElement)[] = [];
@@ -617,7 +610,7 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
         ref={knockoutRef}
         aria-hidden="true"
         style={{ clipPath: "circle(0px at 0px 0px)" }}
-        className="pointer-events-none absolute z-[25] text-center font-display text-6xl font-semibold tracking-tight text-balance text-white sm:text-8xl lg:text-9xl"
+        className="pointer-events-none absolute z-[25] text-center font-display text-6xl font-semibold tracking-tight text-balance text-ink sm:text-8xl lg:text-9xl"
       >
         William Shiao
       </div>

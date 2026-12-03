@@ -13,7 +13,9 @@ const s = t(lang);
 ---
 
 <section id="work" aria-labelledby="work-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
-  <SectionHeading id="work-title">{s.workTitle}</SectionHeading>
+  <SectionHeading id="work-title" destination="work">
+    {s.workTitle}
+  </SectionHeading>
   <ul class="mt-8 grid gap-6 md:grid-cols-3">
     {caseStudies.map((study) => (
       <li>

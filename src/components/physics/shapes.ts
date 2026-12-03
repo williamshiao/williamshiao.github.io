@@ -6,6 +6,8 @@
  * computeShapeScale).
  */
 
+import { DESTINATION_TINT, TINTS, tintVar, type Destination } from "../../lib/tints";
+
 export type ShapeKind = "circle" | "rect" | "triangle" | "switch" | "language-toggle";
 
 export interface ShapeSpec {
@@ -42,15 +44,10 @@ function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
 
-const PALETTE_HUES = [338, 292, 262, 205, 152, 40];
-const HUE_JITTER = 8;
-
-function randomColor(): string {
-  const base = PALETTE_HUES[Math.floor(Math.random() * PALETTE_HUES.length)];
-  const hue = (((base + randomBetween(-HUE_JITTER, HUE_JITTER)) % 360) + 360) % 360;
-  const saturation = randomBetween(55, 70);
-  const lightness = randomBetween(32, 48);
-  return `hsl(${hue.toFixed(0)}deg ${saturation.toFixed(0)}% ${lightness.toFixed(0)}%)`;
+/** Decorative shapes take a random pastel token; labeled shapes take their
+ * destination's (see makeShape callers). */
+function randomTint(): string {
+  return tintVar(TINTS[Math.floor(Math.random() * TINTS.length)]);
 }
 
 interface SizeRange {
@@ -75,7 +72,7 @@ function makeShape(
   forceKind?: ShapeKind,
 ): ShapeSpec {
   const kind = forceKind ?? pickKind();
-  const color = randomColor();
+  const color = randomTint();
   const rotation = randomBetween(-0.6, 0.6);
   if (kind === "rect") {
     const [min, max] = scaleRange(range.rectHalf, scale);
@@ -120,8 +117,8 @@ const BASE_DECORATIVE_BIG = 3;
 
 /** The destinations that get a labeled shape. HeroPhysics supplies each
  * one's localized label and URL. */
-export const PAGE_IDS = ["work", "about", "art", "contact"] as const;
-export type PageId = (typeof PAGE_IDS)[number];
+export const PAGE_IDS = Object.keys(DESTINATION_TINT) as Destination[];
+export type PageId = Destination;
 
 /** Builds the shape list for a viewport: the switch, the language globe and
  * one shape per page are always present; the decorative count scales. */
@@ -139,7 +136,9 @@ export function generateShapes(viewportWidth: number, viewportHeight: number): S
     makeShape(`big-${i}`, true, "big", BIG_SIZE, scale, i < PAGE_IDS.length ? "rect" : undefined),
   );
   PAGE_IDS.forEach((pageId, i) => {
-    if (i < big.length) big[i].pageId = pageId;
+    if (i >= big.length) return;
+    big[i].pageId = pageId;
+    big[i].color = tintVar(DESTINATION_TINT[pageId]);
   });
   small[0] = makeLightSwitchShape(scale);
   small[1] = makeLanguageToggleShape(scale);
