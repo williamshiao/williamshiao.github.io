@@ -1,0 +1,56 @@
+---
+import HeroPhysics from "../physics/HeroPhysics";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath } from "../../i18n/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const home = localizePath(lang, "/");
+const otherLang: Lang = lang === "en" ? "fr" : "en";
+
+const pages = {
+  work: { label: s.navWork, href: `${home}#work` },
+  about: { label: s.navAbout, href: localizePath(lang, "/about") },
+  art: { label: s.navArt, href: localizePath(lang, "/art") },
+  contact: { label: s.navContact, href: `${home}#contact` },
+};
+---
+
+<section
+  data-hero
+  aria-labelledby="hero-title"
+  class="relative isolate flex min-h-[min(calc(100svh-3.75rem),900px)] flex-col items-center justify-center overflow-hidden px-6 py-24 text-center"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute h-[32rem] w-[32rem] rounded-full bg-pastel-pink/50 blur-3xl"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute h-72 w-72 -translate-x-40 translate-y-24 rounded-full bg-pastel-blue/40 blur-3xl"
+  ></div>
+
+  <div class="relative z-10 flex w-full flex-col items-center">
+    <p class="font-pixel text-xs tracking-widest text-accent-text uppercase sm:text-sm">{s.heroTagline}</p>
+    <h1
+      id="hero-title"
+      data-shape-knockout
+      class="mt-6 text-center font-display text-7xl font-semibold tracking-tight text-balance text-ink sm:text-8xl lg:text-9xl"
+    >
+      William Shiao
+    </h1>
+    <p class="mx-auto mt-8 max-w-xl text-lg text-balance text-ink-soft sm:text-xl">{s.heroBio}</p>
+  </div>
+
+  <HeroPhysics
+    client:visible
+    pages={pages}
+    languageCode={lang.toUpperCase()}
+    otherLanguageHref={localizePath(otherLang, "/")}
+    pauseLabel={s.pauseMotion}
+  />
+</section>

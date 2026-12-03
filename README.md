@@ -8,9 +8,12 @@ push around with your cursor.
 
 ## Stack
 
-- React 18 and TypeScript, built with Vite
-- Tailwind CSS v4, with design tokens in `src/index.css`
+- [Astro](https://astro.build/) prerenders every route to static HTML, in English at `/` and French at `/fr/`
+- One React island (`src/components/physics/HeroPhysics.tsx`) for the physics hero; everything else ships no JS
+  beyond the header's theme toggle and mobile menu
+- Tailwind CSS v4, with design tokens in `src/styles/global.css`
 - [Matter.js](https://brm.io/matter-js/) for the 2D physics, rendered to a single SVG
+- Playwright and axe-core for accessibility, keyboard and motion checks (`tests/`)
 - GitHub Actions for CI and GitHub Pages deploys
 
 ## How the physics hero works
@@ -23,7 +26,11 @@ push around with your cursor.
   flick shoves shapes with realistic velocity instead of tunneling through them.
 - **Elastic, with a little drag.** Collisions keep all their energy, and a small air resistance stops repeated cursor
   bumps from speeding the board up forever.
-- **Easter-egg controls.** A light-switch shape toggles dark mode and a globe toggles English and French.
+- **Easter-egg controls.** A light-switch shape toggles dark mode and a globe switches language. The header has the
+  real controls for both.
+- **Polite motion.** Under `prefers-reduced-motion` the shapes settle into a still layout and no animation loop
+  starts. A "Pause motion" button stops them too, and the loop also stops when the hero is off screen or the tab is
+  hidden.
 
 ## Local setup
 
@@ -34,15 +41,20 @@ npm ci
 npm run dev
 ```
 
-Other scripts: `npm run build`, `npm run preview`, `npm run typecheck`, `npm run lint`, `npm run format`.
+Other scripts: `npm run build`, `npm run preview`, `npm run typecheck` (`astro check`), `npm run lint`,
+`npm run format`. Run the browser checks against a build with `npm run build && npx playwright test` (uses your
+installed Chrome).
 
 ## Deploy
 
-Every push to `master` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). Pull requests
-run typecheck, lint, format check and build (`.github/workflows/ci.yml`).
+Every push to `master` builds the site with the official `withastro/action` and publishes it to GitHub Pages
+(`.github/workflows/deploy.yml`). Pull requests run typecheck, lint, format check and build (`.github/workflows/ci.yml`).
 
 ## Accessibility
 
-The site is mid-redesign. The current build still routes all navigation through the physics shapes, which keyboard and
-screen-reader users cannot reach. The redesign moves every destination into real links and pages, adds a header with a
-skip link, respects `prefers-reduced-motion`, and checks every route with axe in both themes.
+- Every destination is a real link in the header, reachable with Tab; a skip link comes first.
+- Native scrolling everywhere; no wheel or key handling is overridden.
+- The physics SVG is decorative (`aria-hidden`); clicking a labeled shape is a shortcut for pointer users only.
+- Motion respects `prefers-reduced-motion` and can be paused.
+- Text meets 4.5:1 contrast in both themes, with a visible 2 px focus ring on every control.
+- `tests/a11y.spec.ts` runs axe (WCAG 2.2 AA) on every route in light and dark themes.

@@ -1,0 +1,15 @@
+---
+import type { Lang } from "../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<footer class="border-t border-line">
+  <p class="mx-auto max-w-[75rem] px-4 py-6 text-meta text-ink-soft sm:px-6" lang={lang}>
+    © {new Date().getFullYear()} William Shiao
+  </p>
+</footer>

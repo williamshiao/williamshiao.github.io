@@ -1,0 +1,31 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import { caseStudies } from "../../data/caseStudies";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath } from "../../i18n/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<section id="work" aria-labelledby="work-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
+  <SectionHeading id="work-title">{s.workTitle}</SectionHeading>
+  <ul class="mt-8 grid gap-6 md:grid-cols-3">
+    {caseStudies.map((study) => (
+      <li>
+        <a
+          href={localizePath(lang, `/work/${study.slug}`)}
+          class="group flex h-full flex-col rounded-2xl border border-line bg-surface p-6 transition-colors hover:border-accent"
+        >
+          <h3 class="font-display text-xl font-semibold text-ink group-hover:underline">{study.title[lang]}</h3>
+          <p class="mt-2 text-base text-ink-soft">{study.outcome[lang]}</p>
+          <span class="mt-auto pt-4 text-base font-medium text-accent-text">{s.workReadCaseStudy}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

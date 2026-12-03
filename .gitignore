@@ -25,3 +25,10 @@ dist-ssr
 
 # Local Claude Code settings
 .claude/
+
+# Astro
+.astro/
+
+# Playwright
+test-results/
+playwright-report/

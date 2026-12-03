@@ -2,8 +2,7 @@
  * Shape definitions for the physics playground. Kinds, sizes and colors are
  * generated per page load; this file fixes only their ranges. Small shapes
  * are decoration, big ones (`interactive`) respond to hover, and big ones
- * with a `pageId` open a page and are always rects, so the expand animation
- * never has to change silhouette. All sizes scale with the viewport (see
+ * with a `pageId` link to a section and are always rects. All sizes scale with the viewport (see
  * computeShapeScale).
  */
 
@@ -119,12 +118,10 @@ function clampCount(value: number, min: number, max: number): number {
 const BASE_DECORATIVE_SMALL = 3;
 const BASE_DECORATIVE_BIG = 3;
 
-const PAGE_SHAPES: { pageId: string; label: string }[] = [
-  { pageId: "journey", label: "Journey" },
-  { pageId: "projects", label: "Projects" },
-  { pageId: "artworks", label: "Artworks" },
-  { pageId: "contact", label: "Contact" },
-];
+/** The destinations that get a labeled shape. HeroPhysics supplies each
+ * one's localized label and URL. */
+export const PAGE_IDS = ["work", "about", "art", "contact"] as const;
+export type PageId = (typeof PAGE_IDS)[number];
 
 /** Builds the shape list for a viewport: the switch, the language globe and
  * one shape per page are always present; the decorative count scales. */
@@ -133,18 +130,16 @@ export function generateShapes(viewportWidth: number, viewportHeight: number): S
   const decorativeSmallCount = clampCount(BASE_DECORATIVE_SMALL * scale, 1, 6);
   const decorativeBigCount = clampCount(BASE_DECORATIVE_BIG * scale, 2, 7);
   const smallCount = 2 + decorativeSmallCount;
-  const bigCount = PAGE_SHAPES.length + decorativeBigCount;
+  const bigCount = PAGE_IDS.length + decorativeBigCount;
 
   const small = Array.from({ length: smallCount }, (_, i) =>
     makeShape(`small-${i}`, false, "small", SMALL_SIZE, scale),
   );
   const big = Array.from({ length: bigCount }, (_, i) =>
-    makeShape(`big-${i}`, true, "big", BIG_SIZE, scale, i < PAGE_SHAPES.length ? "rect" : undefined),
+    makeShape(`big-${i}`, true, "big", BIG_SIZE, scale, i < PAGE_IDS.length ? "rect" : undefined),
   );
-  PAGE_SHAPES.forEach((page, i) => {
-    if (i >= big.length) return;
-    big[i].pageId = page.pageId;
-    big[i].label = page.label;
+  PAGE_IDS.forEach((pageId, i) => {
+    if (i < big.length) big[i].pageId = pageId;
   });
   small[0] = makeLightSwitchShape(scale);
   small[1] = makeLanguageToggleShape(scale);

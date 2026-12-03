@@ -41,7 +41,7 @@ export const projects: Project[] = [
   {
     id: "moodboard",
     group: "engineering",
-    title: { en: "MoodBoard — Visual Reference Tool", fr: "MoodBoard — outil de référence visuelle" },
+    title: { en: "MoodBoard: Visual Reference Tool", fr: "MoodBoard : outil de référence visuelle" },
     period: { en: "Winter 2021", fr: "Hiver 2021" },
     tags: ["Java"],
     summary: {

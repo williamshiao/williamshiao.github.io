@@ -1,0 +1,64 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import { projects, type Project, type ProjectGroup } from "../../data/projects";
+import { t, type Lang, type StringKey } from "../../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+
+const groups: { id: ProjectGroup; heading: StringKey }[] = [
+  { id: "engineering", heading: "projectsEngineeringHeading" },
+  { id: "games", heading: "projectsGamesHeading" },
+];
+
+const linkLabel: Record<NonNullable<Project["link"]>["kind"], StringKey> = {
+  video: "projectsLinkVideo",
+  play: "projectsLinkPlay",
+  page: "projectsLinkPage",
+};
+---
+
+<section id="projects" aria-labelledby="projects-title" class="mx-auto max-w-[75rem] px-4 py-16 sm:px-6">
+  <SectionHeading id="projects-title">{s.projectsTitle}</SectionHeading>
+  <p class="mt-3 max-w-[65ch] text-base text-ink-soft">{s.projectsIntro}</p>
+  {groups.map((group) => (
+    <section aria-labelledby={`projects-${group.id}`} class="mt-10">
+      <h3 id={`projects-${group.id}`} class="font-display text-xl font-semibold text-ink">
+        {s[group.heading]}
+      </h3>
+      <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+        {projects
+          .filter((p) => p.group === group.id)
+          .map((project) => (
+            <li class="flex flex-col rounded-2xl border border-line bg-surface px-5 py-4">
+              <div class="flex items-baseline justify-between gap-3">
+                <h4 class="font-display text-lg font-semibold text-ink">{project.title[lang]}</h4>
+                <span class="shrink-0 text-meta text-ink-soft">{project.period[lang]}</span>
+              </div>
+              <p class="mt-2 text-base text-ink-soft">{project.summary[lang]}</p>
+              <ul class="mt-3 flex flex-wrap gap-2">
+                {project.tags.map((tag) => (
+                  <li class="rounded-full bg-pastel-blue px-2.5 py-0.5 text-meta font-medium text-ink">{tag}</li>
+                ))}
+              </ul>
+              {project.link && (
+                <div class="mt-auto pt-4">
+                  <a
+                    href={project.link.url}
+                    class="inline-flex min-h-11 items-center gap-1.5 text-base font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-accent sm:min-h-6"
+                  >
+                    {s[linkLabel[project.link.kind]]}
+                    <span class="sr-only">: {project.title[lang]}</span>
+                  </a>
+                </div>
+              )}
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
+</section>

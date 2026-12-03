@@ -1,0 +1,147 @@
+---
+import { t, type Lang } from "../i18n/strings";
+import { localizePath, RESUME_PATH } from "../i18n/paths";
+
+interface Props {
+  lang: Lang;
+  path: string;
+}
+
+const { lang, path } = Astro.props;
+const s = t(lang);
+const otherLang: Lang = lang === "en" ? "fr" : "en";
+
+const links = [
+  { href: localizePath(lang, "/") + "#work", label: s.navWork, current: path.startsWith("/work/") },
+  { href: localizePath(lang, "/about"), label: s.navAbout, current: path === "/about" },
+  { href: localizePath(lang, "/art"), label: s.navArt, current: path === "/art" },
+  { href: RESUME_PATH[lang], label: s.navResume, current: false },
+];
+
+const linkClass =
+  "inline-flex min-h-11 min-w-11 items-center rounded-md px-2 text-ink underline-offset-4 hover:underline sm:min-h-6 sm:min-w-6";
+---
+
+<header class="border-b border-line bg-canvas">
+  <nav aria-label={s.navLabel} class="mx-auto flex max-w-[75rem] flex-wrap items-center gap-x-2 px-4 py-2 sm:px-6">
+    <a
+      href={localizePath(lang, "/")}
+      aria-current={path === "/" ? "page" : undefined}
+      class="mr-auto inline-flex min-h-11 items-center rounded-md font-display text-lg font-semibold text-ink"
+    >
+      <span aria-hidden="true">William Shiao</span>
+      <span class="sr-only">{s.navHome}</span>
+    </a>
+
+    <button
+      type="button"
+      hidden
+      data-menu-button
+      aria-expanded="false"
+      aria-controls="nav-links"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 font-medium text-ink sm:hidden"
+    >
+      {s.navMenu}
+    </button>
+
+    <ul
+      id="nav-links"
+      class="nav-links order-last flex w-full flex-col py-1 sm:order-none sm:w-auto sm:flex-row sm:gap-2 sm:py-0"
+    >
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            aria-current={link.current ? "page" : undefined}
+            class:list={[linkClass, link.current && "font-semibold underline decoration-accent decoration-2"]}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <a
+      href={localizePath(otherLang, path)}
+      hreflang={otherLang}
+      lang={otherLang}
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md font-medium text-ink hover:underline sm:min-h-6"
+    >
+      <span aria-hidden="true">{s.languageShort}</span>
+      <span class="sr-only">{s.languageName}</span>
+    </a>
+
+    <button
+      type="button"
+      data-theme-toggle
+      aria-pressed="false"
+      class="group inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink sm:min-h-9 sm:min-w-9"
+    >
+      <span class="sr-only">{s.themeToggle}</span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        class="h-5 w-5 group-aria-pressed:hidden"
+      >
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        class="hidden h-5 w-5 group-aria-pressed:block"
+      >
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<style>
+  @media (max-width: 39.99rem) {
+    :global(.js) .nav-links {
+      display: none;
+    }
+    :global(.js) [data-menu-open] .nav-links {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  import { currentTheme, setTheme, followSystemTheme, THEME_EVENT } from "../lib/theme";
+
+  const themeButton = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  if (themeButton) {
+    const sync = () => themeButton.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+    sync();
+    themeButton.addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
+    window.addEventListener(THEME_EVENT, sync);
+    followSystemTheme();
+  }
+
+  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+  const nav = menuButton?.closest("nav");
+  if (menuButton && nav) {
+    menuButton.hidden = false;
+    const setOpen = (open: boolean) => {
+      menuButton.setAttribute("aria-expanded", String(open));
+      nav.toggleAttribute("data-menu-open", open);
+    };
+    menuButton.addEventListener("click", () => setOpen(menuButton.getAttribute("aria-expanded") !== "true"));
+    nav.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        menuButton.focus();
+      }
+    });
+  }
+</script>
