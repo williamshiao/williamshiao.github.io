@@ -1,11 +1,12 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import Link from "./Link.astro";
 import Tag from "./Tag.astro";
 import Todo from "../Todo.astro";
 import type { Project, ProjectLinkKind } from "../../data/projects";
 import { DESTINATION_TINT } from "../../lib/tints";
 import { CARD_CLASSES } from "../../lib/ui";
+import { PICTURE_FALLBACK, PICTURE_FORMATS, PICTURE_WIDTHS } from "../../lib/images";
 import { t, type Lang, type StringKey } from "../../i18n/strings";
 
 interface Props {
@@ -25,11 +26,13 @@ const linkLabel: Record<ProjectLinkKind, StringKey> = {
 
 <article class:list={[CARD_CLASSES, "flex h-full flex-col overflow-hidden"]}>
   {project.image ? (
-    <Image
+    <Picture
       src={project.image.src}
       alt={project.image.alt[lang]}
-      widths={[400, 640, 800]}
+      widths={PICTURE_WIDTHS}
       sizes="(min-width: 64rem) 380px, (min-width: 40rem) 50vw, 100vw"
+      formats={[...PICTURE_FORMATS]}
+      fallbackFormat={PICTURE_FALLBACK}
       class="aspect-video w-full object-cover"
     />
   ) : (

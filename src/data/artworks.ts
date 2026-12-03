@@ -1,11 +1,21 @@
+import type { ImageMetadata } from "astro";
 import type { Localized } from "../i18n/localized";
+
+const ART_FILES = import.meta.glob<{ default: ImageMetadata }>("../assets/art/*.jpg", { eager: true });
+
+/** The optimizable source image for src/assets/art/<name>.jpg. */
+function artImage(name: string): ImageMetadata {
+  const file = ART_FILES[`../assets/art/${name}.jpg`];
+  if (!file) throw new Error(`Missing artwork image: src/assets/art/${name}.jpg`);
+  return file.default;
+}
 
 export interface Artwork {
   id: string;
   /** The title as published on ArtStation. */
   title: string;
   year: string;
-  image: string;
+  image: ImageMetadata;
   url: string;
   /** What the image shows, for people who can't see it. */
   alt: Localized;
@@ -23,7 +33,7 @@ export const artworks: Artwork[] = [
     id: "scythe-contest",
     title: "Scythe Design Contest Entry - FFXIV",
     year: "2024",
-    image: "/art/scythe-contest.jpg",
+    image: artImage("scythe-contest"),
     url: "https://www.artstation.com/artwork/5vLPGE",
     alt: {
       en: "A design sheet for a scythe built from a katana, a gunblade and a broken spear, drawn from the front, the side and folded, with handwritten notes.",
@@ -38,7 +48,7 @@ export const artworks: Artwork[] = [
     id: "jinx",
     title: "Jinx",
     year: "2021",
-    image: "/art/jinx.jpg",
+    image: artImage("jinx"),
     url: "https://www.artstation.com/artwork/18yYxG",
     alt: {
       en: "Jinx laughing with her eyes shut, long blue braids swinging, holding up a trigger in front of a pink and yellow explosion.",
@@ -50,7 +60,7 @@ export const artworks: Artwork[] = [
     id: "fantasy-forest",
     title: "Fantasy Forest background",
     year: "2021",
-    image: "/art/fantasy-forest.jpg",
+    image: artImage("fantasy-forest"),
     url: "https://www.artstation.com/artwork/lxnJ05",
     alt: {
       en: "A forest clearing framed by twisting trees with pink flowers, a small masked creature peeking out of a hollow and a beach in the distance.",
@@ -61,7 +71,7 @@ export const artworks: Artwork[] = [
     id: "red-samurai",
     title: "Red Samurai",
     year: "2020",
-    image: "/art/red-samurai.jpg",
+    image: artImage("red-samurai"),
     url: "https://www.artstation.com/artwork/184LeG",
     alt: {
       en: "A blonde warrior in black and steel armor with a red scarf, holding a red katana, a staff with a hanging red crystal beside her.",
@@ -72,7 +82,7 @@ export const artworks: Artwork[] = [
     id: "huh",
     title: "Huh?",
     year: "2020",
-    image: "/art/huh.jpg",
+    image: artImage("huh"),
     url: "https://www.artstation.com/artwork/0nDoZy",
     alt: {
       en: "A black and white comic panel: a skeleton astronaut stares at a smiling star bursting with light, with a speech bubble that says Huh?",
@@ -83,7 +93,7 @@ export const artworks: Artwork[] = [
     id: "spider-gwen-2019",
     title: "Spider Gwen 2019",
     year: "2019",
-    image: "/art/spider-gwen-2019.jpg",
+    image: artImage("spider-gwen-2019"),
     url: "https://www.artstation.com/artwork/dO6dnw",
     alt: {
       en: "A painted comic cover of Spider-Gwen in her white hood, fighting off mechanical tentacles high above pink city buildings.",
@@ -95,7 +105,7 @@ export const artworks: Artwork[] = [
     id: "spider-gwen",
     title: "Spider-Gwen",
     year: "2019",
-    image: "/art/spider-gwen.jpg",
+    image: artImage("spider-gwen"),
     url: "https://www.artstation.com/artwork/KaRO4X",
     alt: {
       en: "An inked comic cover of Spider-Gwen in her white hood, caught among mechanical tentacles high above pink city buildings.",
@@ -107,7 +117,7 @@ export const artworks: Artwork[] = [
     id: "haunted",
     title: "Haunted",
     year: "2020",
-    image: "/art/haunted.jpg",
+    image: artImage("haunted"),
     url: "https://www.artstation.com/artwork/9mzkZo",
     alt: {
       en: "A masked wanderer in a red cloak holds a glowing yellow shard and a green energy sword, wrapped in swirling teal light.",
@@ -119,7 +129,7 @@ export const artworks: Artwork[] = [
     id: "infernal-amumu",
     title: "Infernal Amumu",
     year: "2021",
-    image: "/art/infernal-amumu.jpg",
+    image: artImage("infernal-amumu"),
     url: "https://www.artstation.com/artwork/3dkA2D",
     alt: {
       en: "A small mummy outlined in flames sits with glowing white eyes against a smoky background.",
@@ -131,7 +141,7 @@ export const artworks: Artwork[] = [
     id: "future-tracer",
     title: "Future Tracer",
     year: "2020",
-    image: "/art/future-tracer.jpg",
+    image: artImage("future-tracer"),
     url: "https://www.artstation.com/artwork/xJwZv1",
     alt: {
       en: "Tracer with spiky dark hair and goggles, a glowing device on her chest, surrounded by blue lightning.",
@@ -143,7 +153,7 @@ export const artworks: Artwork[] = [
     id: "katarina",
     title: "Katarina",
     year: "2021",
-    image: "/art/katarina.jpg",
+    image: artImage("katarina"),
     url: "https://www.artstation.com/artwork/18GAqK",
     alt: {
       en: "Katarina, red-haired with a scar over one eye, stares ahead in dark armor while red-eyed armored soldiers stand behind her.",
@@ -155,7 +165,7 @@ export const artworks: Artwork[] = [
     id: "nier-2b",
     title: "Nier Automata's 2B",
     year: "2017",
-    image: "/art/nier-2b.jpg",
+    image: artImage("nier-2b"),
     url: "https://www.artstation.com/artwork/4qKA2",
     alt: {
       en: "2B in a black dress and blindfold rests her katana on her shoulder, a small floating robot and ruined steel girders behind her.",

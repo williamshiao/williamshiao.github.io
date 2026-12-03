@@ -20,9 +20,10 @@ const s = t(lang);
 </div>
 
 <ul class="mt-10 grid-layout">
-  {artworks.map((artwork) => (
+  {artworks.map((artwork, i) => (
     <li class="col-span-2 sm:col-span-4">
-      <ArtCard artwork={artwork} lang={lang} />
+      {/* The first row (two on phones, three wider) is above the fold. */}
+      <ArtCard artwork={artwork} lang={lang} eager={i < 3} />
     </li>
   ))}
 </ul>

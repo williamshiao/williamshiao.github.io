@@ -1,6 +1,7 @@
 ---
 import Link from "../ui/Link.astro";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
+import { PICTURE_FALLBACK, PICTURE_FORMATS } from "../../lib/images";
 import SectionHeading from "../SectionHeading.astro";
 import headshot from "../../assets/headshot.jpg";
 import { t, type Lang } from "../../i18n/strings";
@@ -19,11 +20,13 @@ const s = t(lang);
     {s.aboutTitle}
   </SectionHeading>
   <div class="mt-8 flex flex-col gap-8 sm:flex-row sm:items-start">
-    <Image
+    <Picture
       src={headshot}
       alt={s.aboutPhotoAlt}
       widths={[160, 320, 480]}
       sizes="160px"
+      formats={[...PICTURE_FORMATS]}
+      fallbackFormat={PICTURE_FALLBACK}
       class="h-40 w-40 shrink-0 rounded-3xl object-cover"
     />
     <div class="max-w-prose space-y-4">
