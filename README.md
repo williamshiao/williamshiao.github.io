@@ -1,50 +1,48 @@
-# React + TypeScript + Vite
+# William Shiao · Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The personal portfolio of William Shiao, a software developer studying usability and UX at Polytechnique Montréal. It
+shows his work history, engineering and game projects, and illustrations, over a hero of physics-driven shapes you can
+push around with your cursor.
 
-Currently, two official plugins are available:
+**Live site:** https://williamshiao.github.io/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## Expanding the ESLint configuration
+- React 18 and TypeScript, built with Vite
+- Tailwind CSS v4, with design tokens in `src/index.css`
+- [Matter.js](https://brm.io/matter-js/) for the 2D physics, rendered to a single SVG
+- GitHub Actions for CI and GitHub Pages deploys
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## How the physics hero works
 
-- Configure the top-level `parserOptions` property like this:
+- **Generated shapes.** `src/components/physics/shapes.ts` builds a fresh set of circles, rounded rects and triangles on
+  every load, sized from the viewport's area so the board reads the same on a phone and a large monitor.
+- **One Matter.js world, one SVG.** Each shape is a Matter body plus an SVG group. Every frame the engine steps once and
+  each group gets its body's position and angle as a `transform`.
+- **The cursor is a body.** A heavy invisible circle follows the pointer and is sub-stepped between frames, so a fast
+  flick shoves shapes with realistic velocity instead of tunneling through them.
+- **Elastic, with a little drag.** Collisions keep all their energy, and a small air resistance stops repeated cursor
+  bumps from speeding the board up forever.
+- **Easter-egg controls.** A light-switch shape toggles dark mode and a globe toggles English and French.
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-});
+## Local setup
+
+Requires Node 22 (see `.nvmrc`).
+
+```bash
+npm ci
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Other scripts: `npm run build`, `npm run preview`, `npm run typecheck`, `npm run lint`, `npm run format`.
 
-```js
-// eslint.config.js
-import react from "eslint-plugin-react";
+## Deploy
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: "18.3" } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs["jsx-runtime"].rules,
-  },
-});
-```
+Every push to `master` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). Pull requests
+run typecheck, lint, format check and build (`.github/workflows/ci.yml`).
+
+## Accessibility
+
+The site is mid-redesign. The current build still routes all navigation through the physics shapes, which keyboard and
+screen-reader users cannot reach. The redesign moves every destination into real links and pages, adds a header with a
+skip link, respects `prefers-reduced-motion`, and checks every route with axe in both themes.
