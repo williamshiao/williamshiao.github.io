@@ -17,7 +17,7 @@ const { artwork, lang } = Astro.props;
       alt={artwork.alt[lang]}
       loading="lazy"
       decoding="async"
-      class="h-full w-full object-cover transition-transform group-hover:scale-[1.02]"
+      class="h-full w-full object-cover transition-transform duration-(--duration-base) ease-emphasized group-hover:scale-[1.02]"
     />
   </span>
   <span class="mt-2 block text-base font-medium text-ink group-hover:underline">{artwork.title}</span>

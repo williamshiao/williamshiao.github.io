@@ -70,3 +70,21 @@ test("pages and sections compose components, not raw controls (P3.4)", () => {
   );
   expect(offenders).toEqual([]);
 });
+
+test.describe("motion tokens (P3.5)", () => {
+  for (const [motion, expected] of [
+    ["no-preference", "0.15s"],
+    ["reduce", "0s"],
+  ] as const) {
+    test(`reducedMotion ${motion}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await page.goto("/");
+      const durations = await page.evaluate(() =>
+        ["a[href='#work'].bg-accent", "[data-theme-toggle]"].map(
+          (selector) => getComputedStyle(document.querySelector(selector)!).transitionDuration,
+        ),
+      );
+      expect(durations).toEqual([expected, expected]);
+    });
+  }
+});

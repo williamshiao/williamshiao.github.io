@@ -48,6 +48,13 @@
   --text-hero: clamp(3rem, 8vw, 7.5rem);
   --text-hero--line-height: 1;
 
+  /* Motion. Three durations and two easings; Tailwind's transition-* utilities
+     default to the fast one with the standard curve. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.15);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
+
   /* Layout: 1,200 px content, 8 px spacing steps (Tailwind's 4 px unit, used
      in even steps; a single 4 px half-step is allowed for tight insets). */
   --container-content: 75rem;
@@ -89,6 +96,26 @@
   gap: calc(var(--spacing) * 6);
   @media (width >= 40rem) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+:root {
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
   }
 }
 

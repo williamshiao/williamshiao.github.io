@@ -359,7 +359,7 @@ export default function HeroPhysics({ pages, languageCode, otherLanguageHref, pa
       Composite.add(engine.world, body);
 
       const g = document.createElementNS(NS, "g");
-      g.style.transition = "filter 0.15s ease";
+      g.style.transition = "filter var(--duration-fast) var(--ease-standard)";
       if (spec.kind === "switch") {
         const lightSwitch = createLightSwitch(spec);
         g.appendChild(lightSwitch.g);
