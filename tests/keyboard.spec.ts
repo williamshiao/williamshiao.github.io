@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ROUTES } from "./routes";
 
 async function tabTo(page: Page, n: number) {
   for (let i = 0; i < n; i++) await page.keyboard.press("Tab");
@@ -48,4 +49,36 @@ test.describe("mobile", () => {
     await expect(menu).toHaveAttribute("aria-expanded", "false");
     await expect(menu).toBeFocused();
   });
+});
+
+// P6.2 keyboard-only pass: Tab from the top of each page to the end.
+test.describe("keyboard-only pass of every route", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  for (const route of ROUTES) {
+    test(route, async ({ page }) => {
+      await page.goto(route);
+      const problems: string[] = [];
+      let stops = 0;
+      for (; stops < 120; stops++) {
+        await page.keyboard.press("Tab");
+        const stop = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return {
+            name: `${el.tagName.toLowerCase()} ${el.getAttribute("href") ?? el.textContent?.trim().slice(0, 30)}`,
+            onScreen: rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight,
+            ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,
+          };
+        });
+        if (!stop) break; // Focus left the page: the end, and no trap on the way.
+        if (!stop.onScreen) problems.push(`off screen: ${stop.name}`);
+        if (!stop.ring) problems.push(`no focus ring: ${stop.name}`);
+      }
+      expect(stops).toBeGreaterThan(5);
+      expect(stops, "Tab never left the page").toBeLessThan(120);
+      expect(problems).toEqual([]);
+    });
+  }
 });
