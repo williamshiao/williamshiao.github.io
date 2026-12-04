@@ -1,0 +1,33 @@
+---
+import Link from "../ui/Link.astro";
+import ArtCard from "../ArtCard.astro";
+import SectionHeading from "../SectionHeading.astro";
+import { FEATURED_ART_IDS, artworks } from "../../data/artworks";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath } from "../../i18n/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const featured = FEATURED_ART_IDS.map((id) => artworks.find((a) => a.id === id)).filter((a) => a !== undefined);
+---
+
+<section id="art" aria-labelledby="art-teaser-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
+  <SectionHeading id="art-teaser-title" destination="art">
+    {s.artTitle}
+  </SectionHeading>
+  <p class="mt-4 max-w-prose text-base text-ink-soft">{s.artIntro}</p>
+  <ul class="mt-8 grid-layout">
+    {featured.map((artwork) => (
+      <li class="col-span-2 sm:col-span-4">
+        <ArtCard artwork={artwork} lang={lang} />
+      </li>
+    ))}
+  </ul>
+  <Link href={localizePath(lang, "/art")} class="mt-6">
+    {s.artSeeAll}
+  </Link>
+</section>

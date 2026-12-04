@@ -1,0 +1,71 @@
+---
+import HeroPhysics from "../physics/HeroPhysics";
+import Button from "../ui/Button.astro";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath, RESUME_LANG, RESUME_PATH } from "../../i18n/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const home = localizePath(lang, "/");
+const otherLang: Lang = lang === "en" ? "fr" : "en";
+
+const pages = {
+  work: { label: s.navWork, href: `${home}#work` },
+  about: { label: s.navAbout, href: localizePath(lang, "/about") },
+  art: { label: s.navArt, href: localizePath(lang, "/art") },
+  contact: { label: s.navContact, href: `${home}#contact` },
+};
+---
+
+<section
+  data-hero
+  aria-labelledby="hero-title"
+  class="relative isolate flex min-h-[min(calc(100svh-3.75rem),900px)] flex-col items-center justify-center overflow-hidden px-6 py-24 text-center"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute h-[32rem] w-[32rem] rounded-full bg-glow-1 blur-3xl"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute h-72 w-72 -translate-x-40 translate-y-24 rounded-full bg-glow-2 blur-3xl"
+  ></div>
+
+  <div class="pointer-events-none relative z-10 flex w-full flex-col items-center *:pointer-events-auto">
+    <p data-hero-obstacle class="text-sm font-semibold tracking-wider text-ink-soft uppercase sm:text-base">
+      {s.heroRole}
+    </p>
+    <h1
+      id="hero-title"
+      data-hero-obstacle
+      class="mt-6 text-center font-display text-hero font-semibold tracking-tight text-balance text-ink"
+    >
+      William Shiao
+    </h1>
+    <p data-hero-obstacle class="mx-auto mt-6 max-w-xl text-lg text-balance text-ink sm:text-xl">
+      {s.heroValue}
+    </p>
+    <p data-hero-obstacle class="mt-4 text-base text-ink-soft">
+      {s.heroAvailability}
+    </p>
+    <div data-hero-obstacle class="mt-8 flex flex-wrap justify-center gap-4">
+      <Button href="#work">{s.heroSeeWork}</Button>
+      <Button variant="secondary" href={RESUME_PATH[lang]} hreflang={RESUME_LANG === lang ? undefined : RESUME_LANG}>
+        {s.heroResume}
+      </Button>
+    </div>
+  </div>
+
+  <HeroPhysics
+    client:visible
+    pages={pages}
+    languageCode={lang.toUpperCase()}
+    otherLanguage={otherLang}
+    otherLanguageHref={localizePath(otherLang, "/")}
+    pauseLabel={s.pauseMotion}
+  />
+</section>

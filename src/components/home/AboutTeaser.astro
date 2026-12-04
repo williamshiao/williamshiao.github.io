@@ -1,0 +1,39 @@
+---
+import Link from "../ui/Link.astro";
+import { Picture } from "astro:assets";
+import { PICTURE_FALLBACK, PICTURE_FORMATS } from "../../lib/images";
+import SectionHeading from "../SectionHeading.astro";
+import headshot from "../../assets/headshot.jpg";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath } from "../../i18n/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<section id="about" aria-labelledby="about-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
+  <SectionHeading id="about-title" destination="about">
+    {s.aboutTitle}
+  </SectionHeading>
+  <div class="mt-8 flex flex-col gap-8 sm:flex-row sm:items-start">
+    <Picture
+      src={headshot}
+      alt={s.aboutPhotoAlt}
+      widths={[160, 320, 480]}
+      sizes="160px"
+      formats={[...PICTURE_FORMATS]}
+      fallbackFormat={PICTURE_FALLBACK}
+      class="h-40 w-40 shrink-0 rounded-3xl object-cover"
+    />
+    <div class="max-w-prose space-y-4">
+      {s.aboutBody.map((sentence) => (
+        <p class="text-lg text-ink-soft">{sentence}</p>
+      ))}
+      <Link href={localizePath(lang, "/about")}>{s.aboutTimelineLink}</Link>
+    </div>
+  </div>
+</section>

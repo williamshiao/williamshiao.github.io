@@ -1,0 +1,41 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import ProjectCard from "../ui/ProjectCard.astro";
+import { projects, type ProjectGroup } from "../../data/projects";
+import { t, type Lang, type StringKey } from "../../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+
+const groups: { id: ProjectGroup; heading: StringKey }[] = [
+  { id: "engineering", heading: "projectsEngineeringHeading" },
+  { id: "games", heading: "projectsGamesHeading" },
+];
+---
+
+<section id="projects" aria-labelledby="projects-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
+  <SectionHeading id="projects-title" destination="work">
+    {s.projectsTitle}
+  </SectionHeading>
+  <p class="mt-4 max-w-prose text-base text-ink-soft">{s.projectsIntro}</p>
+  {groups.map((group) => (
+    <section aria-labelledby={`projects-${group.id}`} class="mt-10">
+      <h3 id={`projects-${group.id}`} class="font-display text-xl font-semibold text-ink">
+        {s[group.heading]}
+      </h3>
+      <ul class="mt-4 grid-layout">
+        {projects
+          .filter((p) => p.group === group.id)
+          .map((project) => (
+            <li class="col-span-4 sm:col-span-6 lg:col-span-4">
+              <ProjectCard project={project} lang={lang} />
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
+</section>

@@ -1,0 +1,26 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import CaseStudyCard from "../ui/CaseStudyCard.astro";
+import { caseStudies } from "../../data/caseStudies";
+import { t, type Lang } from "../../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<section id="work" aria-labelledby="work-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
+  <SectionHeading id="work-title" destination="work">
+    {s.workTitle}
+  </SectionHeading>
+  <ul class="mt-8 grid-layout">
+    {caseStudies.map((study) => (
+      <li class="col-span-4 sm:col-span-12 md:col-span-4">
+        <CaseStudyCard study={study} lang={lang} />
+      </li>
+    ))}
+  </ul>
+</section>

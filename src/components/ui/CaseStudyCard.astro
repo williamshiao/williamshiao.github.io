@@ -1,0 +1,24 @@
+---
+import type { CaseStudy } from "../../data/caseStudies";
+import { CARD_CLASSES, CARD_INTERACTIVE } from "../../lib/ui";
+import { t, type Lang } from "../../i18n/strings";
+import { localizePath } from "../../i18n/paths";
+
+interface Props {
+  study: CaseStudy;
+  lang: Lang;
+}
+
+const { study, lang } = Astro.props;
+const s = t(lang);
+---
+
+<a
+  href={localizePath(lang, `/work/${study.slug}`)}
+  class:list={[CARD_CLASSES, CARD_INTERACTIVE, "group flex h-full flex-col p-6"]}
+>
+  <h3 class="font-display text-xl font-semibold text-ink group-hover:underline">{study.title[lang]}</h3>
+  <p class="mt-1 text-sm text-ink-soft">{study.context[lang]}</p>
+  <p class="mt-2 text-base text-ink-soft">{study.outcome[lang]}</p>
+  <span class="mt-auto pt-4 text-base font-medium text-accent-text">{s.workReadCaseStudy}</span>
+</a>

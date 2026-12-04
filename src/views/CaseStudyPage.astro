@@ -1,0 +1,56 @@
+---
+import Link from "../components/ui/Link.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import Todo from "../components/Todo.astro";
+import type { CaseStudy } from "../data/caseStudies";
+import { t, type Lang, type StringKey } from "../i18n/strings";
+import { localizePath } from "../i18n/paths";
+
+interface Props {
+  lang: Lang;
+  study: CaseStudy;
+}
+
+const { lang, study } = Astro.props;
+const s = t(lang);
+const sections: StringKey[] = [
+  "caseContext",
+  "caseProblem",
+  "caseProcess",
+  "caseDecisions",
+  "caseOutcome",
+  "caseRetro",
+];
+---
+
+<BaseLayout
+  lang={lang}
+  path={`/work/${study.slug}`}
+  title={study.title[lang]}
+  description={`${s.caseStudyMetaPrefix} ${study.context[lang]}.`}
+>
+  <article class="mx-auto max-w-content px-4 py-16 sm:px-6">
+    <Link href={`${localizePath(lang, "/")}#work`}>{s.workBack}</Link>
+    <div class="mt-6">
+      <SectionHeading id="case-title" level={1} destination="work">
+        {study.title[lang]}
+      </SectionHeading>
+    </div>
+    <p class="mt-2 text-sm text-ink-soft">{study.context[lang]}</p>
+    <p class="mt-4 max-w-prose text-lg text-ink-soft">{study.outcome[lang]}</p>
+    <div class="mt-8 flex aspect-video max-w-prose items-center rounded-2xl bg-pastel-lilac p-6">
+      <Todo text="TODO(WILLIAM): 16:9 cover image with alt text." />
+    </div>
+    <div class="mt-10 max-w-prose space-y-10">
+      {sections.map((key) => (
+        <section>
+          <h2 class="font-display text-2xl font-semibold text-ink">{s[key]}</h2>
+          <div class="mt-4">
+            <Todo text={`TODO(WILLIAM): ${s[key]}`} />
+          </div>
+        </section>
+      ))}
+    </div>
+  </article>
+</BaseLayout>

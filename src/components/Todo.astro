@@ -1,0 +1,11 @@
+---
+/** A visible placeholder for content only William can supply. */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+<p class="rounded-lg border-2 border-dashed border-accent bg-surface px-4 py-4 font-mono text-sm text-ink" data-todo>
+  {text}
+</p>

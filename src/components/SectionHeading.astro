@@ -1,0 +1,24 @@
+---
+import { DESTINATION_TINT, TINT_BG, type Destination } from "../lib/tints";
+
+interface Props {
+  id: string;
+  level?: 1 | 2;
+  /** Shows the destination's pastel as a small marker, matching its hero shape. */
+  destination?: Destination;
+}
+const { id, level = 2, destination } = Astro.props;
+const Tag = level === 1 ? "h1" : "h2";
+---
+
+<div class="flex items-center gap-4">
+  {destination && (
+    <span aria-hidden="true" class:list={["h-4 w-4 shrink-0 rounded-[5px]", TINT_BG[DESTINATION_TINT[destination]]]} />
+  )}
+  <Tag
+    id={id}
+    class:list={["font-display font-semibold text-ink", level === 1 ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"]}
+  >
+    <slot />
+  </Tag>
+</div>

@@ -1,0 +1,30 @@
+---
+/** schema.org Person for search engines, on the home page only. */
+import { ARTSTATION_URL } from "../data/artworks";
+import { GITHUB_URL, LINKEDIN_URL } from "../data/contact";
+import { t, type Lang } from "../i18n/strings";
+import { pageUrl } from "../lib/seo";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: s.siteTitle,
+  // The same roles the hero shows (William keeps the engineer title for now).
+  jobTitle: s.heroRole.split(" · "),
+  url: pageUrl(lang, "/", Astro.site),
+  sameAs: [LINKEDIN_URL, GITHUB_URL, ARTSTATION_URL],
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "École de technologie supérieure", sameAs: "https://www.etsmtl.ca" },
+    { "@type": "CollegeOrUniversity", name: "Polytechnique Montréal", sameAs: "https://www.polymtl.ca" },
+  ],
+  address: { "@type": "PostalAddress", addressLocality: "Montréal", addressRegion: "QC", addressCountry: "CA" },
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />

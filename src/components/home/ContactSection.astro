@@ -1,0 +1,102 @@
+---
+import SectionHeading from "../SectionHeading.astro";
+import Button from "../ui/Button.astro";
+import ContactCard from "../ui/ContactCard.astro";
+import Link from "../ui/Link.astro";
+import { DESTINATION_TINT, TINT_BG } from "../../lib/tints";
+import { CARD_CLASSES } from "../../lib/ui";
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../../data/contact";
+import { t, type Lang } from "../../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+
+const display = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+const cards = [
+  { href: GITHUB_URL, label: s.contactGithubLabel, value: display(GITHUB_URL), icon: "code" },
+  { href: LINKEDIN_URL, label: s.contactLinkedinLabel, value: display(LINKEDIN_URL), icon: "in" },
+] as const;
+
+const facts = [
+  { label: s.contactLocationLabel, value: s.contactLocation },
+  { label: s.contactLanguagesLabel, value: s.contactLanguages },
+  { label: s.contactAvailabilityLabel, value: s.heroAvailability },
+];
+---
+
+<section id="contact" aria-labelledby="contact-title" class="mx-auto max-w-content px-4 py-16 sm:px-6">
+  <SectionHeading id="contact-title" destination="contact">
+    {s.contactTitle}
+  </SectionHeading>
+  <p class="mt-4 max-w-prose text-base text-ink-soft">{s.contactIntro}</p>
+  <div class:list={[CARD_CLASSES, "mt-8 flex flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center"]}>
+    <span
+      class:list={[
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink",
+        TINT_BG[DESTINATION_TINT.contact],
+      ]}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="h-5 w-5"
+      >
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M4 7l8 6 8-6" />
+      </svg>
+    </span>
+    <div class="min-w-0 flex-1">
+      <span class="block font-display text-base font-semibold text-ink">{s.contactEmailLabel}</span>
+      <Link href={`mailto:${CONTACT_EMAIL}`} class="text-lg break-all">
+        {CONTACT_EMAIL}
+      </Link>
+    </div>
+    <div class="flex items-center gap-4">
+      <Button variant="secondary" size="sm" hidden data-copy-email={CONTACT_EMAIL}>
+        {s.contactCopy}
+      </Button>
+      <span role="status" data-copy-status data-copied={s.contactCopied} class="text-sm text-ink-soft"></span>
+    </div>
+  </div>
+  <ul class="mt-4 grid-layout gap-4">
+    {cards.map((card) => (
+      <li class="col-span-4 sm:col-span-6">
+        <ContactCard {...card} />
+      </li>
+    ))}
+  </ul>
+  <dl class="mt-8 grid-layout gap-4">
+    {facts.map((fact) => (
+      <div class="col-span-4">
+        <dt class="text-sm font-medium text-ink-soft">{fact.label}</dt>
+        <dd class="mt-1 text-base text-ink">{fact.value}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-email]");
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  if (button && status && navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyEmail ?? "");
+        status.textContent = status.dataset.copied ?? "";
+      } catch {
+        // Clipboard can be refused (permissions); the mailto link still works.
+      }
+    });
+  }
+</script>

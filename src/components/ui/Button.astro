@@ -1,0 +1,29 @@
+---
+import { buttonClasses, type ButtonSize, type ButtonVariant } from "../../lib/ui";
+
+interface Props {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Renders a link styled as a button. */
+  href?: string;
+  hreflang?: string;
+  type?: "button" | "submit";
+  disabled?: boolean;
+  hidden?: boolean;
+  class?: string;
+  [data: `data-${string}`]: string | undefined;
+}
+
+const { variant = "primary", size = "md", href, type = "button", disabled, class: className, ...rest } = Astro.props;
+const classes = [buttonClasses(variant, size), className];
+---
+
+{href ? (
+  <a href={disabled ? undefined : href} aria-disabled={disabled ? "true" : undefined} class:list={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} disabled={disabled} class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}

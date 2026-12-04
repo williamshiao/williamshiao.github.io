@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import JourneyTimeline from "../components/JourneyTimeline.astro";
+import { t, type Lang } from "../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<BaseLayout lang={lang} path="/about" title={s.journeyTitle} description={s.journeyIntro}>
+  <div class="mx-auto max-w-content px-4 py-16 sm:px-6">
+    <SectionHeading id="journey-title" level={1} destination="about">
+      {s.journeyTitle}
+    </SectionHeading>
+    <p class="mt-4 max-w-prose text-lg text-ink-soft">{s.journeyIntro}</p>
+    <JourneyTimeline lang={lang} />
+  </div>
+</BaseLayout>

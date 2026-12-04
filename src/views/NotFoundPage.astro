@@ -1,0 +1,26 @@
+---
+import Link from "../components/ui/Link.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import { t, type Lang } from "../i18n/strings";
+import { localizePath } from "../i18n/paths";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<BaseLayout lang={lang} path="/404" title={s.notFoundTitle} description={s.notFoundBody} noindex>
+  <div class="mx-auto max-w-content px-4 py-24 sm:px-6">
+    <SectionHeading id="not-found-title" level={1}>
+      {s.notFoundTitle}
+    </SectionHeading>
+    <p class="mt-4 text-lg text-ink-soft">{s.notFoundBody}</p>
+    <Link href={localizePath(lang, "/")} class="mt-6">
+      {s.notFoundHome}
+    </Link>
+  </div>
+</BaseLayout>

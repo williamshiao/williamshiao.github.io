@@ -1,0 +1,50 @@
+{
+  "/og/en/about.png": {
+    "title": "My journey",
+    "description": "Software engineering, film and game pipelines, and now usability and UX. The path so far."
+  },
+  "/og/en/art.png": {
+    "title": "Art",
+    "description": "A few personal drawings. See the rest of my portfolio on ArtStation."
+  },
+  "/og/en/home.png": {
+    "title": "William Shiao",
+    "description": "William Shiao, software engineer and UX designer in Montréal. UX case studies, engineering and game projects, and illustrations."
+  },
+  "/og/en/work/magsim-research-plan.png": {
+    "title": "A user research plan for MAGSim",
+    "description": "UX case study: IND8407, Polytechnique Montréal, with CHU Sainte-Justine."
+  },
+  "/og/en/work/portfolio-redesign.png": {
+    "title": "Redesigning this portfolio",
+    "description": "UX case study: Personal project."
+  },
+  "/og/en/work/team-mobile-app.png": {
+    "title": "A team mobile app, from research to prototype",
+    "description": "UX case study: IND8402A, Polytechnique Montréal."
+  },
+  "/og/fr/about.png": {
+    "title": "Mon parcours",
+    "description": "Génie logiciel, pipelines de cinéma et de jeux vidéo, et maintenant utilisabilité et UX. Mon parcours jusqu'ici."
+  },
+  "/og/fr/art.png": {
+    "title": "Art",
+    "description": "Quelques dessins personnels. Voyez le reste de mon portfolio sur ArtStation."
+  },
+  "/og/fr/home.png": {
+    "title": "William Shiao",
+    "description": "William Shiao, ingénieur logiciel et designer UX à Montréal. Études de cas UX, projets d'ingénierie et de jeux vidéo, et illustrations."
+  },
+  "/og/fr/work/magsim-research-plan.png": {
+    "title": "Un plan de recherche utilisateur pour MAGSim",
+    "description": "Étude de cas UX : IND8407, Polytechnique Montréal, avec le CHU Sainte-Justine."
+  },
+  "/og/fr/work/portfolio-redesign.png": {
+    "title": "Refonte de ce portfolio",
+    "description": "Étude de cas UX : Projet personnel."
+  },
+  "/og/fr/work/team-mobile-app.png": {
+    "title": "Une application mobile en équipe, de la recherche au prototype",
+    "description": "Étude de cas UX : IND8402A, Polytechnique Montréal."
+  }
+}

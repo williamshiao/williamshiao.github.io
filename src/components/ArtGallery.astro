@@ -1,0 +1,29 @@
+---
+import ArtCard from "./ArtCard.astro";
+import Button from "./ui/Button.astro";
+import { ARTSTATION_URL, artworks } from "../data/artworks";
+import { t, type Lang } from "../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <p class="max-w-prose text-base text-ink-soft">{s.artIntro}</p>
+  <Button variant="secondary" href={ARTSTATION_URL} class="shrink-0">
+    {s.artArtstationLabel}
+  </Button>
+</div>
+
+<ul class="mt-10 grid-layout">
+  {artworks.map((artwork, i) => (
+    <li class="col-span-2 sm:col-span-4">
+      {/* The first row (two on phones, three wider) is above the fold. */}
+      <ArtCard artwork={artwork} lang={lang} eager={i < 3} />
+    </li>
+  ))}
+</ul>

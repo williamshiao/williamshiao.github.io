@@ -1,0 +1,17 @@
+---
+import TimelineItem from "./ui/TimelineItem.astro";
+import { journey } from "../data/journey";
+import type { Lang } from "../i18n/strings";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<ol class="relative mt-10 space-y-10 border-l border-line pl-8">
+  {journey.map((entry) => (
+    <TimelineItem entry={entry} lang={lang} />
+  ))}
+</ol>
