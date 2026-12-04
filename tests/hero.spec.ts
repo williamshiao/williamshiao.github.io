@@ -185,6 +185,10 @@ test.describe("P4.4 performance", () => {
   });
 
   test("4 ms or less of script per frame at 4x CPU throttle", async ({ page }) => {
+    // 4x throttle on a developer machine stands in for a mid-range phone. Shared
+    // CI runners are slower and vary run to run, so CI relies on Lighthouse's
+    // blocking-time budget instead.
+    test.skip(!!process.env.CI, "machine-relative budget; run locally");
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await page.locator("[data-hero] svg [data-shape]").first().waitFor({ state: "attached" });
