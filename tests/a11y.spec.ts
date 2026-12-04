@@ -5,7 +5,8 @@ import { ROUTES } from "./routes";
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`axe, ${scheme} theme`, () => {
     test.use({ colorScheme: scheme, reducedMotion: "reduce" });
-    for (const route of ROUTES) {
+    // The 404 too: GitHub Pages serves it for every unknown URL.
+    for (const route of [...ROUTES, "/no-such-page/"]) {
       test(route, async ({ page }) => {
         await page.goto(route);
         await expect(page.locator("html"))

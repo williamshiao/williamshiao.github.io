@@ -14,11 +14,9 @@ export const PAGE_PATHS = ["/", "/about", "/art", ...caseStudies.map((study) => 
 /** Open Graph locales; the site is written for Montréal. */
 export const OG_LOCALE: Record<Lang, string> = { en: "en_CA", fr: "fr_CA" };
 
-/** The address a page is served at. GitHub Pages serves each page as a
- * folder, so the canonical form ends in a slash (no redirect). */
+/** The absolute address a page is served at. */
 export function pageUrl(lang: Lang, path: string, site: URL | string = SITE_URL): string {
-  const localized = localizePath(lang, path);
-  return new URL(localized.endsWith("/") ? localized : `${localized}/`, site).href;
+  return new URL(localizePath(lang, path), site).href;
 }
 
 /** The 1200x630 preview image for a page (made by `npm run og`). */

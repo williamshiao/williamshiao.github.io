@@ -4,7 +4,8 @@ import { t, type Lang } from "../../i18n/strings";
 import { localizePath } from "../../i18n/paths";
 
 interface Props {
-  /** The page's language; the link goes to the same page in the other one. */
+  /** The page's language; the link goes to the same page in the other one
+   * (from the 404, which exists only once, to the other home page). */
   lang: Lang;
   path: string;
 }
@@ -15,7 +16,7 @@ const otherLang: Lang = lang === "en" ? "fr" : "en";
 ---
 
 <a
-  href={localizePath(otherLang, path)}
+  href={localizePath(otherLang, path === "/404" ? "/" : path)}
   hreflang={otherLang}
   lang={otherLang}
   class:list={[ICON_BUTTON_CLASSES, "px-2"]}

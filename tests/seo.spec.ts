@@ -99,7 +99,7 @@ test.describe("P5.5 metadata", () => {
   });
 
   test("the 404 page is not indexed", async ({ page }) => {
-    const response = await page.goto("/no-such-page");
+    const response = await page.goto("/no-such-page/");
     expect(response!.status()).toBe(404);
     await expect(page.locator("h1")).toHaveCount(1);
     expect(await content(page, 'meta[name="robots"]')).toBe("noindex");

@@ -1,10 +1,11 @@
 import type { Lang } from "./strings";
 
 /** A route as written for English (`/`, `/about`, `/work/slug`), mapped to
- * the same route in `lang`. French lives under `/fr`. */
+ * the same route in `lang`. French lives under `/fr`. Pages are folders on
+ * GitHub Pages, so the result ends in a slash: no redirect on every click. */
 export function localizePath(lang: Lang, path: string): string {
-  if (lang === "en") return path;
-  return path === "/" ? "/fr/" : `/fr${path}`;
+  const prefixed = lang === "en" || path === "/" ? (lang === "en" ? path : "/fr/") : `/fr${path}`;
+  return prefixed.endsWith("/") ? prefixed : `${prefixed}/`;
 }
 
 /** Resume PDF per language. Only the English resume is current, so French

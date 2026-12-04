@@ -110,8 +110,8 @@ test.describe("P4.3 navigation shapes", () => {
     expect(found).toEqual([
       ["language", "/fr/", -1, "true"],
       ["work", "/#work", -1, "true"],
-      ["about", "/about", -1, "true"],
-      ["art", "/art", -1, "true"],
+      ["about", "/about/", -1, "true"],
+      ["art", "/art/", -1, "true"],
       ["contact", "/#contact", -1, "true"],
     ]);
     await expect(page.locator("[data-hero] svg text")).toHaveCount(5); // four labels and the globe code

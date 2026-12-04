@@ -4,6 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   site: "https://williamshiao.github.io",
+  // Pages are folders on GitHub Pages; a link without the slash costs a redirect.
+  trailingSlash: "always",
   integrations: [react()],
   // Self-hosted at build time (no request to Google from the page).
   fonts: [

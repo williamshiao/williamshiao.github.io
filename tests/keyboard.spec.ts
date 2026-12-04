@@ -14,7 +14,7 @@ test.describe("desktop", () => {
     await page.goto("/about/");
     const stops: string[] = [];
     for (let i = 0; i < 6; i++) stops.push(await tabTo(page, 1));
-    expect(stops).toEqual(["#content", "/", "/#work", "/about", "/art", "/resume-william-shiao.pdf"]);
+    expect(stops).toEqual(["#content", "/", "/#work", "/about/", "/art/", "/resume-william-shiao.pdf"]);
   });
 
   test("skip link moves focus to main", async ({ page }) => {

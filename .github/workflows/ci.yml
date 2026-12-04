@@ -26,3 +26,48 @@ jobs:
       - run: npm run format:check
       - run: npm run test:unit
       - run: npm run build
+
+  # Playwright in Chrome (desktop and a Pixel-sized phone): every test,
+  # including axe in both themes on every route.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright test --project=chrome --project=mobile-chrome
+
+  # The smoke, axe and structure specs in Firefox, desktop Safari and an
+  # iPhone-sized WebKit.
+  cross-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run build
+      - run: npx playwright test --project=firefox --project=webkit --project=mobile-safari
+        env:
+          CROSS_BROWSER: "1"
+
+  # Lighthouse mobile budgets (lighthouserc.json): Performance 95+, the
+  # other categories 100, LCP, CLS and TBT.
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lighthouse
